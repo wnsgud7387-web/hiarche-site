@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>솔로몬의 판결 — 재미로 가리는 누구 잘못</title>
 <meta name="description" content="다툰 두 사람이 각자 자기 폰에서 주장하면, AI 재판장 솔로몬이 묻고 듣고 과실 비율로 판결합니다. 재미 판정이며 실제 법원과 무관합니다.">
-<meta property="og:title" content="⚖️ 솔로몬 놀이 법정에 초대했어요">
-<meta property="og:description" content="AI 재판장이 가르는 재미 재판 — 놀이 법정이라 실제 법원과 무관하고 법적 효력이 없어요">
+<meta property="og:title" content="⚖️ 솔로몬의 판결 — 초대장이 도착했어요">
+<meta property="og:description" content="우리 다툼, AI 재판장 솔로몬에게 같이 맡겨 봐요. 재미로 보는 AI 판정 · 실제 법원과 무관">
 <meta property="og:image" content="https://hiarche.com/lab/og_solomon.png">
 <meta property="og:url" content="https://hiarche.com/lab/solomon.html">
 <meta property="og:type" content="website">
@@ -18,6 +18,7 @@
 :root{--bg:#F3EEE6;--paper:#FFFDF8;--ink:#1F1B16;--soft:#5E554B;--line:#D6CCBE;--red:#A8361A;--green:#2F5D50;--gold:#B08A3E;--chip:#EFE7DB}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:clip}body{overflow-x:clip;max-width:100vw}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Pretendard','Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif}
+html[lang=ja] body{font-family:'Pretendard','Hiragino Sans','Noto Sans JP','Yu Gothic','Noto Sans KR',system-ui,sans-serif} /* 1.1.0 감사 35 */
 .wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{font-weight:800;font-size:18px;color:var(--red);text-decoration:none}
@@ -74,6 +75,7 @@ summary{cursor:pointer;font-weight:700}
 .foot{font-size:12px;color:var(--soft);text-align:center;line-height:1.7}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid #fff8;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
+html[lang=en] .doc h2{letter-spacing:.12em}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -86,10 +88,44 @@ const FN = 'https://cvuyarvywlkvxwfckqjb.supabase.co/functions/v1/solomon';
 const SITE = 'https://hiarche.com/lab/solomon.html';
 const MAXLEN = { claim: 1500, answer: 1500, arg: 900, final: 600 };
 // 2심(항소) 안내 카드 — 항소 단추가 있는 앱(1.0.1)이 스토어에 나간 뒤 true로(그전엔 앱에서 항소할 수 없음)
-const APPEAL_IN_APP = true; // 11-02 1.0.1 양대 스토어 공개
+const APPEAL_IN_APP = false;
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ERR = {
+// ---------------- 언어(ko/en/ja) ----------------
+// 처음엔 브라우저 언어(ko면 한국어, ja면 일본어, 그 밖엔 영어). 사건 정보가 오면 사건의 lang('en'이면 영어, 'ja'면 일본어, 그 밖엔 한국어)으로 바꿔서 다시 그린다.
+// JA-LEGAL: 일본어 법적 고지·개인정보·결제·연령·신고/그만하기·정관 문구는 T(…, …, 日本語)의 세 번째 인자(FUN_TAG·FOOT_NOTICE·CONSENT_NOTE·PRIV_DETAILS·CHK_AGE·CHK_OK·ENV_NOTE·HELP_BODY·APPEAL_NOTE·NOTICE_V·JURY_NOTE·PN, footer, photoBlock, counselBlock, leaveBlock, 결제 안내 등)
+const navLang = () => (/^ko/i.test(navigator.language || '') ? 'ko' : /^ja/i.test(navigator.language || '') ? 'ja' : 'en');
+let LANG = navLang();
+const T = (ko, en, ja) => (LANG === 'en' ? en : LANG === 'ja' ? (ja ?? en) : ko);
+const META = ['meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]'].map((q) => { const e = document.querySelector(q); return { e, ko: e ? e.getAttribute('content') : '' }; });
+const TITLE_KO = document.title;
+const TITLE_JA = 'ふたりの判決 — 楽しく決める、どっちが悪い？';
+const TITLE_EN = "Solomon's Verdict — Who's really at fault? Just for fun";
+const META_EN = ["Two people tell their sides from their own phones, and AI judge Solomon asks, listens, and rules a fault ratio. Verdicts are AI-generated for fun and have no legal effect.", "⚖️ Solomon's Verdict — your invitation has arrived", "Let AI judge Solomon settle our spat. Just-for-fun AI verdict · Verdicts are AI-generated for fun and have no legal effect."]; // EN-LEGAL // JA-LEGAL
+const META_JA = ['ケンカした二人がそれぞれ自分のスマホで主張すると、AI裁判長ソロモンが質問し、話を聞いて過失割合で判決します。判決はAIが楽しみのために作ったもので、法的な効力はありません。', '⚖️ ふたりの判決 — 招待状が届きました', '私たちのもめごと、AI裁判長ソロモンに一緒に任せてみませんか。楽しむためのAI判定 · 判決はAIが楽しみのために作ったもので、法的な効力はありません。']; // JA-LEGAL
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'en' ? TITLE_EN : LANG === 'ja' ? TITLE_JA : TITLE_KO;
+  META.forEach((m, i) => { if (m.e) m.e.setAttribute('content', LANG === 'en' ? META_EN[i] : LANG === 'ja' ? META_JA[i] : m.ko); });
+}
+const setLang = (v) => { if (v && (v.lang === 'en' || v.lang === 'ko' || v.lang === 'ja')) LANG = v.lang; applyLang(); };
+const FUN_TAG = () => T(`재미로 보는 AI 법정 · 실제 법원과 무관`, `AI verdicts for fun · no legal effect`, `楽しむためのAI法廷 · 実際の裁判とは無関係`); // EN-LEGAL // JA-LEGAL
+const FOOT_NOTICE = () => T(`솔로몬은 AI가 하는 재미 판정이며 법적 효력이 없습니다. 법률 자문이 아닙니다.`, `Verdicts are AI-generated for fun and have no legal effect.`, `判決はAIが楽しみのために作ったもので、法的な効力はありません。専門家による助言でもありません。`); // EN-LEGAL // JA-LEGAL
+const CONSENT_NOTE = () => T(`<b>재미로 보는 AI 판정이에요. 법적 판단이 아니에요.</b> 쓴 글은 판정을 위해 AI 회사로 보내지고, 판정 뒤 상대도 보게 돼요.`, `<b>Verdicts are AI-generated for fun and have no legal effect.</b> What you write is sent to an AI company to produce the verdict, and the other person will see it after the verdict.`, `<b>楽しむためのAI判定です。法的な判断ではありません。</b> 書いた文章は判定のためにAI会社へ送られ、判決のあと相手にも見えます。`); // EN-LEGAL // JA-LEGAL
+const PRIV_DETAILS = () => T(`<details class="small"><summary>개인정보 자세히 보기</summary>· 목적: 두 사람의 글로 재미 판정 만들기<br>· 저장: 사건 개요, 호칭, 각자의 글·사진, 솔로몬의 질문·요지, 판결(이름·연락처·IP 원문·시각은 저장하지 않아요. 전화번호·이메일 모양은 자동으로 가려요)<br>· 보관: 글·사진은 판결 7일 뒤 지워요. 상대가 답하지 않은 사건은 판결 뒤 같은 규칙. 판결문(비율·사건명·이유)은 1년 뒤 지워요. 도움 안내로 끝난 사건은 바로 지워요<br>· 보내는 곳: 저장소 Supabase(대한민국 서울), AI 판정 Anthropic PBC(미국) — 판정할 때 인터넷으로 보냄. 보낸 글은 AI 학습에 쓰이지 않고, Anthropic은 최대 30일 뒤 지워요(이용 정책 위반이 감지되면 최대 2년)<br>· 동의하지 않으면 이용할 수 없어요.</details>`, `<details class="small"><summary>Privacy details</summary>· Purpose: to produce a fun verdict from your two accounts<br>· Stored: case summary, the names you call each other, each person's text and photos, Solomon's questions and summaries, and the verdict (names, contact details, raw IP addresses, and times are not stored; text that looks like a phone number or email address is masked automatically)<br>· Retention: text and photos are deleted 7 days after the verdict. If the other person never answers, the same rule applies after the verdict. The verdict (ratio, case name, reasons) is deleted after 1 year. Cases that end with help information are deleted immediately<br>· Sent to: storage by Supabase (Seoul, South Korea); AI verdicts by Anthropic PBC (USA), sent over the internet when the verdict is made. Submitted text is not used to train AI, and Anthropic deletes it after up to 30 days (up to 2 years if a usage-policy violation is detected)<br>· If you don't agree, you can't use the service.</details>`, `<details class="small"><summary>プライバシーの詳細</summary>· 目的: 二人の文章から、楽しむための判定を作ること<br>· 保存するもの: 事件の概要、呼び方、それぞれの文章・写真、ソロモンの質問・要点、判決（名前・連絡先・IPアドレスの原文・時刻は保存しません。電話番号やメールアドレスの形のものは自動で隠します）<br>· 保管期間: 文章・写真は判決の7日後に削除します。相手が答えなかった事件も、判決後は同じ扱いです。判決文（割合・事件名・理由）は1年後に削除します。相談窓口の案内で終わった事件はすぐに削除します<br>· 送信先: 保存はSupabase（韓国・ソウル）、AI判定はAnthropic PBC（米国）— 判定のときにインターネットで送信します。送った文章はAIの学習には使われず、Anthropicは最長30日後に削除します（利用ポリシー違反が検知された場合は最長2年）<br>· 同意しない場合は、ご利用いただけません。</details>`); // EN-LEGAL // JA-LEGAL
+const CHK_AGE = () => T(`만 14세 이상이에요`, `I am 13 or older`, `13歳以上です`); // EN-LEGAL // JA-LEGAL
+const CHK_OK = () => T(`위 내용을 읽고 내 글을 AI 판정과 상대에게 보내는 데 동의해요`, `I have read the above and agree to send my writing to the AI for the verdict and to the other person`, `上の内容を読み、自分の文章をAI判定と相手に送ることに同意します`); // EN-LEGAL // JA-LEGAL
+const ENV_NOTE = () => T(`※ 이것은 재미로 보는 AI 판정 서비스입니다. 실제 법원·수사기관과 무관하며 법적 효력이 없습니다.`, `This is a just-for-fun AI verdict service. Verdicts are AI-generated for fun and have no legal effect.`, `※ これは楽しむためのAI判定サービスです。実際の裁判や捜査とは無関係で、法的な効力はありません。`); // EN-LEGAL // JA-LEGAL
+const HELP_BODY = () => T(`<p>혹시 지금 위험하거나 힘든 상황이라면 혼자 견디지 마시고 도움을 받으십시오.</p>
+  <ul><li>긴급 신고: <b>112</b></li><li>자살예방 상담: <b>109</b> (24시간)</li><li>여성긴급전화: <b>1366</b></li><li>청소년 상담: <b>1388</b></li></ul>`, `<p>If you're having a hard time, please don't carry it alone.</p>
+  <p>If you might be in danger, contact your local emergency number (US/Canada 911, Australia 000) or find a helpline at <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>.</p>`, `<p>つらい気持ちや危険を感じているときは、ひとりで抱え込まないでください。</p>
+  <p>危険を感じたら、110番・119番、またはいのちの電話（0570-783-556）などの相談窓口に連絡してください。</p>`); // EN-LEGAL // JA-LEGAL
+const APPEAL_NOTE = () => T(`위 내용은 일반 상식이며 법률 자문이 아니에요. 솔로몬 판결은 실제 법원과 무관해요.`, `The above is general background only. Verdicts are AI-generated for fun and have no legal effect.`, `上の内容は一般的な知識で、専門家による助言ではありません。ふたりの判決はAIが楽しみのために作ったもので、実際の裁判とは無関係です。`); // EN-LEGAL // JA-LEGAL
+const NOTICE_V = () => T(`본 판결은 AI의 재미 판정이며 실제 법원과 무관하고 법적 효력이 없습니다.`, `Verdicts are AI-generated for fun and have no legal effect.`, `この判決はAIが楽しみのために作ったもので、法的な効力はありません。`); // EN-LEGAL // JA-LEGAL
+const CANVAS_NOTE_JA = () => '判決はAIが楽しみのために作ったもので、法的な効力はありません。 \u00b7 hiarche.com/lab/solomon.html'; // JA-LEGAL
+const CANVAS_NOTE_EN = () => 'Verdicts are AI-generated for fun and have no legal effect. \u00b7 hiarche.com/lab/solomon.html'; // EN-LEGAL // JA-LEGAL
+const JURY_NOTE = () => T(`재미로 보는 AI 판정 · 실제 법원과 무관`, `Verdicts are AI-generated for fun and have no legal effect.`, `楽しむためのAI判定 · 実際の裁判とは無関係`); // EN-LEGAL // JA-LEGAL
+const ERR_KO = {
   consent_required: '두 가지 확인에 체크해 주십시오.', too_short: '내용을 조금 더 적어 주십시오.', daily_limit: '오늘 법정 접수가 마감됐습니다. 내일 다시 와 주십시오.',
   not_found: '사건을 찾을 수 없습니다. 링크를 다시 확인해 주십시오.', not_your_turn: '지금은 상대 차례입니다.', counsel_limit: '이 사건의 변론 도우미를 모두 썼습니다.', payment_required: '이 기능은 아이폰 앱에서 결제한 뒤 쓸 수 있어요.', purchase_used: '이미 사용한 결제예요.', bad_purchase: '결제를 확인하지 못했어요.',
   photo_too_big: '사진이 너무 큽니다.', ai_error: '재판장이 잠시 자리를 비웠습니다. 잠시 뒤 다시 눌러 주십시오.', ai_not_configured: '법정 준비 중입니다. 조금 뒤 열립니다.',
@@ -97,6 +133,23 @@ const ERR = {
   jury_full: '배심원은 한쪽에 3명까지 초대할 수 있어요.', opinion_blocked: '욕설·비하나 위험할 수 있는 말은 의견에 쓸 수 없어요. 고쳐서 다시 내 주세요.', stale: '그 사이 사건 단계가 바뀌었어요(상대가 사건을 그만뒀을 수 있어요). 적은 글을 복사해 두고 새로고침해 주세요.', case_closed: '원고가 그만둔 사건이라 더 진행되지 않아요.', extend_limit: '변론은 이 사건에서 더 늘릴 수 없어요.', already_voted: '이미 투표했어요. 배심원 한 명은 한 번만 투표할 수 있어요.', bad_vote: '과실 비율을 골라 주세요.', opinion_required: '내 의견을 다섯 글자 이상 적어 주세요.',
   ip_limit: '오늘은 이 연결에서 더 접수할 수 없습니다. 내일 다시 와 주십시오.', self_claim: '원고는 자기 사건의 피고로 참여할 수 없습니다. 초대장 링크를 상대에게 보내 주십시오.', server: '문제가 생겼습니다. 잠시 뒤 다시 시도해 주십시오.', network: '인터넷 연결을 확인해 주십시오.'
 };
+const ERR_EN = {
+  consent_required: 'Please check both boxes.', too_short: 'Please write a little more.', daily_limit: "Today's filings are full. Please come back tomorrow.",
+  not_found: "We couldn't find that case. Please check the link.", not_your_turn: "It's the other person's turn.", counsel_limit: "You've used all the Argument Helper uses for this case.", payment_required: 'This feature needs a purchase in the iPhone app.', purchase_used: 'That purchase has already been used.', bad_purchase: "We couldn't verify the purchase.",
+  photo_too_big: 'That photo is too large.', ai_error: 'Judge Solomon stepped out for a moment. Please try again shortly.', ai_not_configured: 'Solomon is still getting ready. Opening soon.',
+  ai_limit: 'This case cannot go any further.', already_claimed: 'This invitation was already opened on another device. Ask the Plaintiff for a new invitation.', busy: 'Working on it. Please refresh in a moment.',
+  jury_full: 'You can invite up to 3 jurors per side.', opinion_blocked: "Insults, put-downs, or possibly harmful words can't go in an opinion. Please edit it and send again.", stale: 'The case moved to a new stage in the meantime (the other person may have left the case). Copy what you wrote, then refresh.', case_closed: 'The Plaintiff left this case, so it will not go any further.', extend_limit: 'No more argument rounds can be added to this case.', already_voted: "You've already voted. Each juror can vote only once.", bad_vote: 'Please pick a fault ratio.', opinion_required: 'Please write your opinion (at least 5 characters).',
+  ip_limit: 'No more filings can be accepted from this connection today. Please come back tomorrow.', self_claim: "The Plaintiff can't join their own case as the Defendant. Please send the invitation link to the other person.", server: 'Something went wrong. Please try again in a moment.', network: 'Please check your internet connection.'
+};
+const ERR_JA = {
+  consent_required: '2つの確認にチェックを入れてください。', too_short: 'もう少し詳しく書いてください。', daily_limit: '本日の受付は終了しました。明日またお越しください。',
+  not_found: '事件が見つかりません。リンクをもう一度確認してください。', not_your_turn: '今は相手の番です。', counsel_limit: 'この事件の弁論アシスタントはすべて使い切りました。', payment_required: 'この機能は、iPhoneアプリでお支払いのうえご利用ください。', purchase_used: 'すでに使用済みのお支払いです。', bad_purchase: 'お支払いを確認できませんでした。', // JA-LEGAL
+  photo_too_big: '写真が大きすぎます。', ai_error: '裁判長がちょっと席を外しています。しばらくしてからもう一度押してください。', ai_not_configured: '法廷を準備中です。もうしばらくお待ちください。',
+  ai_limit: 'この事件はこれ以上進められません。', already_claimed: 'すでに別の端末で開かれています。原告に新しい招待状をお願いしてください。', busy: '処理中です。しばらくしてから更新してください。',
+  jury_full: '陪審員は片方につき3人まで招待できます。', opinion_blocked: '悪口・中傷や、危険につながりかねない言葉は意見に書けません。直してもう一度出してください。', stale: 'その間に事件の段階が変わりました（相手が事件をやめたのかもしれません）。書いた文章をコピーしてから、更新してください。', case_closed: '原告がやめた事件のため、これ以上進みません。', extend_limit: 'この事件では、これ以上弁論を増やせません。', already_voted: 'すでに投票済みです。陪審員は一人一回だけ投票できます。', bad_vote: '過失割合を選んでください。', opinion_required: '自分の意見を5文字以上で書いてください。',
+  ip_limit: '今日はこの接続からこれ以上受け付けられません。明日またお越しください。', self_claim: '原告は自分の事件の被告として参加できません。招待状のリンクを相手に送ってください。', server: '問題が発生しました。しばらくしてからもう一度お試しください。', network: 'インターネット接続を確認してください。'
+};
+const ERR = new Proxy({}, { get: (_, k) => (LANG === 'ja' ? ERR_JA : LANG === 'en' ? ERR_EN : ERR_KO)[k] });
 async function api(body) {
   let r;
   try { r = await fetch(FN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
@@ -117,15 +170,16 @@ const store = {
 };
 const caseLink = (id, key) => `${SITE}#c=${encodeURIComponent(id)}&k=${encodeURIComponent(key)}`;
 const inviteLink = (id, inv) => `${SITE}#c=${encodeURIComponent(id)}&i=${encodeURIComponent(inv)}`;
-const fmtDue = (iso) => { try { const d = new Date(iso); return d.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+const fmtDue = (iso) => { try { const d = new Date(iso); return d.toLocaleString(LANG === 'en' ? 'en-US' : LANG === 'ja' ? 'ja-JP' : 'ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 
-const header = () => `<div class="top"><a class="brand" href="${SITE}">⚖️ 솔로몬의 판결</a><span class="fun">재미로 보는 AI 법정 · 실제 법원과 무관</span></div>`;
-const footer = () => `<p class="foot">솔로몬은 AI가 하는 재미 판정이며 법적 효력이 없습니다. 법률 자문이 아닙니다.<br>이름·연락처는 받지 않아요. 제출한 글·사진은 판결 7일 뒤, 판결문은 1년 뒤 지워요.<br><a href="https://wnsgud7387-web.github.io/arche-pages/solomon-privacy.html">개인정보 처리방침</a> · <a href="https://wnsgud7387-web.github.io/arche-pages/solomon-support.html">도움말</a> · Arche</p>`;
-const progress = (p, label) => `<div class="prog"><div class="row"><span>심리 진행도</span><span>${esc(label)} ${p}%</span></div><div class="bar"><div style="width:${p}%"></div></div></div>`;
-const MODE = (m) => m === 'strict' ? '🧑‍⚖️ 엄격 재판부' : '😄 재미 재판부';
-const stageOf = (v) => v.status === 'appeal' ? '2심(항소) 진행' : v.status === 'judged' && v.verdict?.instance === 2 ? '2심 판결' : v.status === 'answer' ? '답변 대기' : v.status === 'arg' ? `변론 ${v.round}회` : v.status === 'final' ? '최종변론' : v.status === 'judged' ? '1심 판결' : '종료';
-const kindLabel = (k) => k === 'appeal_answer' ? '항소 답변서' : /^appeal_/.test(k) ? '항소이유서' : k === 'complaint' ? '소장' : k === 'answer' ? '답변서' : /^arg\d+$/.test(k) ? `변론 ${k.slice(3)}회` : k === 'final_plaintiff' || k === 'final_defendant' ? '최종변론' : k;
-const ROUND_NOTE = (max) => `변론은 솔로몬이 "새로운 내용이 더 없다"고 볼 때까지 오갑니다. 사건 한 건에 변론 ${max || 6}회까지 들어 있고, 더 다투고 싶으면 앱에서 변론 3회를 추가할 수 있어요.`;
+const header = () => `<div class="top"><a class="brand" href="${SITE}">⚖️ ${T(`솔로몬의 판결`, `Solomon's Verdict`, `ふたりの判決`)}</a><span class="fun">${FUN_TAG()}</span></div>`;
+const footer = () => `<p class="foot">${FOOT_NOTICE()}<br>${T(`이름·연락처는 받지 않아요. 제출한 글·사진은 판결 7일 뒤, 판결문은 1년 뒤 지워요.`, `We don't collect names or contact info. Submitted text and photos are deleted 7 days after the verdict, and the verdict itself after 1 year.`, `名前・連絡先は受け付けません。提出した文章・写真は判決の7日後、判決文は1年後に削除します。`)}<br><a href="https://wnsgud7387-web.github.io/arche-pages/solomon-privacy.html">${T(`개인정보 처리방침`, `Privacy Policy`, `プライバシーポリシー`)}</a> · <a href="https://wnsgud7387-web.github.io/arche-pages/solomon-support.html">${T(`도움말`, `Help`, `ヘルプ`)}</a> · Arche</p>`;
+const progress = (p, label) => `<div class="prog"><div class="row"><span>${T(`심리 진행도`, `Case progress`, `審理の進み具合`)}</span><span>${esc(label)} ${p}%</span></div><div class="bar"><div style="width:${p}%"></div></div></div>`;
+const PRIOR = (n) => (n ? T(` · 이전 판결 ${n}건 참작`, ` · ${n} earlier verdict${n === 1 ? '' : 's'} considered`, ` · 過去の判決${n}件を参考`) : '');
+const MODE = (m) => m === 'strict' ? '🧑‍⚖️ ' + T(`엄격 재판부`, `Strict bench`, `きびしめモード`) : '😄 ' + T(`재미 재판부`, `Fun bench`, `おもしろモード`);
+const stageOf = (v) => v.status === 'appeal' ? T(`2심(항소) 진행`, `Appeal in progress`, `控訴審（控訴）進行中`) : v.status === 'judged' && v.verdict?.instance === 2 ? T(`2심 판결`, `Appeal verdict`, `控訴審判決`) : v.status === 'answer' ? T(`답변 대기`, `Awaiting answer`, `答弁待ち`) : v.status === 'arg' ? T(`변론 ${v.round}회`, `Argument ${v.round}`, `弁論${v.round}回目`) : v.status === 'final' ? T(`최종변론`, `Closing statement`, `最終弁論`) : v.status === 'judged' ? T(`1심 판결`, `First verdict`, `第1審判決`) : T(`종료`, `Closed`, `終了`);
+const kindLabel = (k) => k === 'appeal_answer' ? T(`항소 답변서`, `Appeal response`, `控訴答弁書`) : /^appeal_/.test(k) ? T(`항소이유서`, `Appeal brief`, `控訴理由書`) : k === 'complaint' ? T(`소장`, `Complaint`, `訴状`) : k === 'answer' ? T(`답변서`, `Answer`, `答弁書`) : /^arg\d+$/.test(k) ? T(`변론 ${k.slice(3)}회`, `Argument ${k.slice(3)}`, `弁論${k.slice(3)}回目`) : k === 'final_plaintiff' || k === 'final_defendant' ? T(`최종변론`, `Closing statement`, `最終弁論`) : k;
+const ROUND_NOTE = (max) => T(`변론은 솔로몬이 "새로운 내용이 더 없다"고 볼 때까지 오갑니다. 사건 한 건에 변론 ${max || 6}회까지 들어 있고, 더 다투고 싶으면 앱에서 변론 3회를 추가할 수 있어요.`, `Arguments go back and forth until Solomon sees nothing new. Each case includes up to ${max || 6} argument rounds, and if you want to keep going, you can add 3 more in the app.`, `弁論は、ソロモンが「新しい内容はもうない」と判断するまで続きます。事件1件につき弁論${max || 6}回まで含まれていて、もっと続けたいときはアプリで弁論を3回追加できます。`);
 function busy(btn, on, text) { btn.disabled = on; btn.innerHTML = on ? `<span class="spin"></span>${text}` : text; }
 function showErr(el, e) { el.hidden = false; el.textContent = ERR[e.message] || ERR.server; }
 
@@ -135,7 +189,7 @@ function photoPicker(root) {
   const box = root.querySelector('.photos');
   const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.hidden = true; root.appendChild(input);
   const render = () => {
-    box.innerHTML = list.map((src, i) => `<div class="ph"><img src="${src}" alt="증거 사진 ${i + 1}"><button type="button" data-i="${i}" aria-label="사진 ${i + 1} 빼기">×</button></div>`).join('') + (list.length < 3 ? '<button type="button" class="addph" aria-label="증거 사진 추가">＋</button>' : '');
+    box.innerHTML = list.map((src, i) => `<div class="ph"><img src="${src}" alt="${T(`증거 사진 ${i + 1}`, `Evidence photo ${i + 1}`, `証拠写真${i + 1}`)}"><button type="button" data-i="${i}" aria-label="${T(`사진 ${i + 1} 빼기`, `Remove photo ${i + 1}`, `写真${i + 1}を削除`)}">×</button></div>`).join('') + (list.length < 3 ? '<button type="button" class="addph" aria-label="' + T(`증거 사진 추가`, `Add evidence photo`, `証拠写真を追加`) + '">＋</button>' : '');
     box.querySelectorAll('button[data-i]').forEach((b) => b.onclick = () => { list.splice(+b.dataset.i, 1); render(); });
     const add = box.querySelector('.addph'); if (add) add.onclick = () => input.click();
   };
@@ -162,68 +216,69 @@ function shrink(file) {
     img.onerror = no; img.src = url;
   });
 }
-const photoBlock = () => `<label>증거 사진 (선택, 최대 3장)</label><div class="photos"></div><p class="small">사진 속 다른 사람의 얼굴·이름·전화번호는 가리고 올려 주십시오. 판결 뒤에는 상대도 볼 수 있습니다.</p>`;
+const photoBlock = () => `<label>${T(`증거 사진 (선택, 최대 3장)`, `Evidence photos (optional, up to 3)`, `証拠写真（任意、最大3枚）`)}</label><div class="photos"></div><p class="small">${T(`사진 속 다른 사람의 얼굴·이름·전화번호는 가리고 올려 주십시오. 판결 뒤에는 상대도 볼 수 있습니다.`, `Please blur other people's faces, names, and phone numbers in your photos. The other person can see them after the verdict.`, `写真に写っている他の人の顔・名前・電話番号は隠してからアップロードしてください。判決のあとは相手にも見えます。`)}</p>`;
 
 // ---------------- 변호사·검사 ----------------
 function counselBlock(role, left) {
-  const who = '변론 도우미';
-  return `<details class="card counsel" ${left ? '' : 'hidden'}><summary>✍️ ${who} (남은 ${left}회)</summary>
-  <p class="small">사정을 편하게 털어놓으면 ${who}가 제출할 글을 다듬어 드려요. 없는 사실은 지어내지 않고, 이 대화는 상대에게 보이지 않아요. 글쓰기 도움이며 법률 상담이 아니에요.</p>
-  <textarea class="cnotes" maxlength="1500" placeholder="예: 사실 어제 야근이라 늦게 왔고, 그 전에 미리 말했어요…" style="min-height:110px"></textarea>
-  <button type="button" class="btn ghost cbtn">${who}에게 맡기기</button><div class="err cerr" hidden></div><p class="small ctips" hidden></p></details>`;
+  const who = T(`변론 도우미`, `Argument Helper`, `弁論アシスタント`);
+  return `<details class="card counsel" ${left ? '' : 'hidden'}><summary>✍️ ${T(`${who} (남은 ${left}회)`, `${who} (${left} left)`, `${who}（残り${left}回）`)}</summary>
+  <p class="small">${T(`사정을 편하게 털어놓으면 ${who}가 제출할 글을 다듬어 드려요. 없는 사실은 지어내지 않고, 이 대화는 상대에게 보이지 않아요. 글쓰기 도움이며 법률 상담이 아니에요.`, `Tell your side casually and the ${who} will polish what you submit. It won't make up facts, and the other person can't see this chat. This is writing help only.`, `事情を気軽に話してもらえれば、${who}が提出する文章を整えます。ないことを作り上げたりはしませんし、このやりとりは相手には見えません。文章作成のお手伝いであり、専門家による助言ではありません。`)}</p>
+  <textarea class="cnotes" maxlength="1500" placeholder="${T(`예: 사실 어제 야근이라 늦게 왔고, 그 전에 미리 말했어요…`, `e.g. I actually worked late yesterday, and I told them ahead of time…`, `例: 実は昨日残業で遅くなったけど、前もって伝えていました…`)}" style="min-height:110px"></textarea>
+  <button type="button" class="btn ghost cbtn">${T(`${who}에게 맡기기`, `Hand it to the ${who}`, `${who}にお任せする`)}</button><div class="err cerr" hidden></div><p class="small ctips" hidden></p></details>`;
 }
 function wireCounsel(root, ctx, target) {
   const d = root.querySelector('.counsel'); if (!d) return;
   const btn = d.querySelector('.cbtn'), err = d.querySelector('.cerr'), tips = d.querySelector('.ctips');
   btn.onclick = async () => {
-    err.hidden = true; busy(btn, true, '검토 중…');
+    err.hidden = true; busy(btn, true, T(`검토 중…`, `Reviewing…`, `確認中…`));
     try {
       const r = await api({ action: 'counsel', case_id: ctx.id, key: ctx.key, notes: d.querySelector('.cnotes').value });
       target.value = r.draft; target.dispatchEvent(new Event('input'));
-      tips.hidden = !r.tips?.length; tips.innerHTML = r.tips?.length ? '보완하면 좋은 점: ' + r.tips.map(esc).join(' · ') : '';
-      d.querySelector('summary').textContent = `🧑‍⚖️ 초안을 아래 칸에 넣었습니다 — 읽고 고친 뒤 제출하십시오 (남은 ${r.counsel_left}회)`;
+      tips.hidden = !r.tips?.length; tips.innerHTML = r.tips?.length ? T(`보완하면 좋은 점: `, `Could be stronger: `, `補うとよい点: `) + r.tips.map(esc).join(' · ') : '';
+      d.querySelector('summary').textContent = `🧑‍⚖️ ${T(`초안을 아래 칸에 넣었습니다 — 읽고 고친 뒤 제출하십시오 (남은 ${r.counsel_left}회)`, `The draft is in the box below — read it, edit it, then submit (${r.counsel_left} left)`, `下書きを下の欄に入れました — 読んで直してから提出してください（残り${r.counsel_left}回）`)}`;
       if (!r.counsel_left) btn.hidden = true;
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (e) { showErr(err, e); }
-    busy(btn, false, '다시 맡기기');
+    busy(btn, false, T(`다시 맡기기`, `Try again`, `もう一度お任せする`));
   };
 }
 function counter(ta, out, max) { const f = () => out.textContent = `${ta.value.length} / ${max}`; ta.addEventListener('input', f); f(); }
 
 // ---------------- 화면: 소 제기 ----------------
 function screenFile() {
+  LANG = navLang(); applyLang();
   const mine = store.all();
   app.innerHTML = `${header()}
-  <h1>억울하십니까?<br>솔로몬에게 소를 제기하십시오</h1>
-  <p class="small">각자 자기 폰에서 주장하고, AI 재판장 솔로몬이 묻고 들은 뒤 과실 비율로 판결합니다. 판결 전까지 상대는 당신의 원문을 볼 수 없습니다.</p>
-  <p class="small"><b>재미로 보는 AI 판정이에요. 법적 판단이 아니에요.</b> 쓴 글은 판정을 위해 AI 회사로 보내지고, 판정 뒤 상대도 보게 돼요.</p>
-  <details class="small"><summary>재판은 이렇게 진행돼요</summary>① 소 제기 → ② 초대장 → ③ 피고 답변서 → ④ 변론(원고·피고 번갈아) → ⑤ 솔로몬이 변론 종결 → ⑥ 양측 최종변론 → ⑦ 1심 판결<br>${ROUND_NOTE(6)}</details>
+  <h1>${T(`억울하십니까?<br>솔로몬에게 소를 제기하십시오`, `Feeling wronged?<br>Take it to Solomon`, `納得いきませんか？<br>ソロモンに訴えを起こしましょう`)}</h1>
+  <p class="small">${T(`각자 자기 폰에서 주장하고, AI 재판장 솔로몬이 묻고 들은 뒤 과실 비율로 판결합니다. 판결 전까지 상대는 당신의 원문을 볼 수 없습니다.`, `You each make your case on your own phone. AI judge Solomon asks questions, listens, and rules a fault ratio. Until the verdict, the other person can't see what you wrote.`, `それぞれ自分のスマホで主張すると、AI裁判長ソロモンが質問し、話を聞いたうえで過失割合で判決します。判決が出るまで、相手はあなたの原文を見られません。`)}</p>
+  <p class="small">${CONSENT_NOTE()}</p>
+  <details class="small"><summary>${T(`재판은 이렇게 진행돼요`, `How it works`, `裁判の流れ`)}</summary>${T(`① 소 제기 → ② 초대장 → ③ 피고 답변서 → ④ 변론(원고·피고 번갈아) → ⑤ 솔로몬이 변론 종결 → ⑥ 양측 최종변론 → ⑦ 1심 판결`, `① Complaint → ② Invitation → ③ Defendant's answer → ④ Arguments (Plaintiff and Defendant take turns) → ⑤ Solomon closes the arguments → ⑥ Closing statements from both sides → ⑦ First verdict`, `① 訴え → ② 招待状 → ③ 被告の答弁書 → ④ 弁論（原告・被告が交互に） → ⑤ ソロモンが弁論を終結 → ⑥ 双方の最終弁論 → ⑦ 第1審判決`)}<br>${ROUND_NOTE(6)}</details>
   ${vaultBlock()}
-  ${mine.length ? `<div class="card"><h2>내 사건</h2>${mine.map((m) => `<a href="${esc(caseLink(m.id, m.key))}">${m.role === 'plaintiff' ? '원고' : '피고'} · ${esc(m.name || '사건')}</a>`).join('<br>')}</div>` : ''}
+  ${mine.length ? `<div class="card"><h2>${T(`내 사건`, `My cases`, `自分の事件`)}</h2>${mine.map((m) => `<a href="${esc(caseLink(m.id, m.key))}">${m.role === 'plaintiff' ? T(`원고`, `Plaintiff`, `原告`) : T(`피고`, `Defendant`, `被告`)} · ${esc(m.name || T(`사건`, `Case`, `事件`))}</a>`).join('<br>')}</div>` : ''}
   <form class="card" id="f">
-    <label>재판부 고르기</label><div class="chips" id="mode"><button type="button" class="chip" aria-pressed="true" data-v="fun">😄 재미 판사</button><button type="button" class="chip" aria-pressed="false" data-v="strict">🧑‍⚖️ 엄격 판사</button></div>
-    <p class="small" id="modehint">재미 판사: 재치 있는 사건명과 말투로 판결합니다.</p>
-    ${mine.filter((m) => m.judged).length ? `<label>이전 사건 참작 (같은 사람과의 지난 사건, 최대 3개)</label><div class="chips" id="pri">${mine.filter((m) => m.judged).slice(0, 8).map((m) => `<button type="button" class="chip" aria-pressed="false" data-id="${esc(m.id)}">${esc(m.name || '사건')}</button>`).join('')}</div><p class="small">고른 사건의 판결 요지(비율·이유)만 솔로몬이 참고합니다. 원문은 넘기지 않습니다.</p>` : ''}
-    <label for="sit">사건 개요 (한 줄)</label><input type="text" id="sit" maxlength="120" placeholder="예: 설거지 당번을 두고 다툼" required>
-    <label>나(원고)의 호칭</label><div class="chips" id="pl">${['나', '언니', '형', '남친', '여친', '친구'].map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${x}</button>`).join('')}<button type="button" class="chip" data-own>직접</button></div>
-    <label>상대(피고)의 호칭</label><div class="chips" id="dl">${['상대', '동생', '언니', '친구', '남친', '여친', '동료'].map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${x}</button>`).join('')}<button type="button" class="chip" data-own>직접</button></div>
-    <p class="small">편하게 쓰세요. 판결문에서는 솔로몬이 원고·피고로 가려요. 전화번호·주소, 그리고 다른 사람(친구·선생님 등)의 실명은 빼 주세요.</p>
-    <label for="claim">원고의 주장</label><textarea id="claim" maxlength="${MAXLEN.claim}" placeholder="무슨 일이 있었는지, 왜 억울한지 적어 주십시오. 전화번호·주소는 빼 주세요." required></textarea><div class="count" id="cc"></div>
-    <label for="dem">청구 취지 (원하는 것)</label><input type="text" id="dem" maxlength="120" placeholder="예: 피고의 과실 70% 인정, 진심 어린 사과">
+    <label>${T(`재판부 고르기`, `Choose a bench`, `裁判モードを選ぶ`)}</label><div class="chips" id="mode"><button type="button" class="chip" aria-pressed="true" data-v="fun">😄 ${T(`재미 판사`, `Fun bench`, `おもしろモード`)}</button><button type="button" class="chip" aria-pressed="false" data-v="strict">🧑‍⚖️ ${T(`엄격 판사`, `Strict bench`, `きびしめモード`)}</button></div>
+    <p class="small" id="modehint">${T(`재미 판사: 재치 있는 사건명과 말투로 판결합니다.`, `Fun bench: rules with a witty case name and a playful tone.`, `おもしろモード: 気の利いた事件名と口調で判決します。`)}</p>
+    ${mine.filter((m) => m.judged).length ? `<label>${T(`이전 사건 참작 (같은 사람과의 지난 사건, 최대 3개)`, `Consider earlier cases (past cases with the same person, up to 3)`, `過去の事件を参考にする（同じ相手との過去の事件、最大3件）`)}</label><div class="chips" id="pri">${mine.filter((m) => m.judged).slice(0, 8).map((m) => `<button type="button" class="chip" aria-pressed="false" data-id="${esc(m.id)}">${esc(m.name || T(`사건`, `Case`, `事件`))}</button>`).join('')}</div><p class="small">${T(`고른 사건의 판결 요지(비율·이유)만 솔로몬이 참고합니다. 원문은 넘기지 않습니다.`, `Solomon only sees the verdict summary (ratio and reasons) of the cases you pick, never the original text.`, `選んだ事件の判決の要点（割合・理由）だけをソロモンが参考にします。原文は渡しません。`)}</p>` : ''}
+    <label for="sit">${T(`사건 개요 (한 줄)`, `Case summary (one line)`, `事件の概要（1行）`)}</label><input type="text" id="sit" maxlength="120" placeholder="${T(`예: 설거지 당번을 두고 다툼`, `e.g. Fight over whose turn it is to do the dishes`, `例: 皿洗い当番をめぐってケンカ`)}" required>
+    <label>${T(`나(원고)의 호칭`, `What to call me (Plaintiff)`, `自分（原告）の呼び方`)}</label><div class="chips" id="pl">${T(['나', '언니', '형', '남친', '여친', '친구'], ['Me', 'Sister', 'Brother', 'Boyfriend', 'Girlfriend', 'Friend'], ['自分', '姉', '兄', '彼氏', '彼女', '友だち']).map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${x}</button>`).join('')}<button type="button" class="chip" data-own>${T(`직접`, `Custom`, `自分で入力`)}</button></div>
+    <label>${T(`상대(피고)의 호칭`, `What to call the other person (Defendant)`, `相手（被告）の呼び方`)}</label><div class="chips" id="dl">${T(['상대', '동생', '언니', '친구', '남친', '여친', '동료'], ['The other person', 'Sibling', 'Sister', 'Friend', 'Boyfriend', 'Girlfriend', 'Coworker'], ['相手', 'きょうだい', '姉', '友だち', '彼氏', '彼女', '同僚']).map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${x}</button>`).join('')}<button type="button" class="chip" data-own>${T(`직접`, `Custom`, `自分で入力`)}</button></div>
+    <p class="small">${T(`편하게 쓰세요. 판결문에서는 솔로몬이 원고·피고로 가려요. 전화번호·주소, 그리고 다른 사람(친구·선생님 등)의 실명은 빼 주세요.`, `Write casually. In the verdict, Solomon will refer to the two of you as Plaintiff and Defendant. Please leave out phone numbers, addresses, and other people's real names (friends, teachers, etc.).`, `気軽に書いてください。判決文ではソロモンが原告・被告と呼びます。電話番号・住所、ほかの人（友だち・先生など）の実名は書かないでください。`)}</p>
+    <label for="claim">${T(`원고의 주장`, `Plaintiff's claim`, `原告の主張`)}</label><textarea id="claim" maxlength="${MAXLEN.claim}" placeholder="${T(`무슨 일이 있었는지, 왜 억울한지 적어 주십시오. 전화번호·주소는 빼 주세요.`, `Tell us what happened and why it feels unfair. Please leave out phone numbers and addresses.`, `何があったのか、なぜ納得できないのかを書いてください。電話番号・住所は書かないでください。`)}" required></textarea><div class="count" id="cc"></div>
+    <label for="dem">${T(`청구 취지 (원하는 것)`, `What you want (relief sought)`, `求めること（希望する内容）`)}</label><input type="text" id="dem" maxlength="120" placeholder="${T(`예: 피고의 과실 70% 인정, 진심 어린 사과`, `e.g. Defendant admits 70% fault and gives a sincere apology`, `例: 被告の過失70%を認める、心のこもった謝罪`)}">
     ${photoBlock()}
-    <details class="small"><summary>개인정보 자세히 보기</summary>· 목적: 두 사람의 글로 재미 판정 만들기<br>· 저장: 사건 개요, 호칭, 각자의 글·사진, 솔로몬의 질문·요지, 판결(이름·연락처·IP 원문·시각은 저장하지 않아요. 전화번호·이메일 모양은 자동으로 가려요)<br>· 보관: 글·사진은 판결 7일 뒤 지워요. 상대가 답하지 않은 사건은 판결 뒤 같은 규칙. 판결문(비율·사건명·이유)은 1년 뒤 지워요. 도움 안내로 끝난 사건은 바로 지워요<br>· 보내는 곳: 저장소 Supabase(대한민국 서울), AI 판정 Anthropic PBC(미국) — 판정할 때 인터넷으로 보냄. 보낸 글은 AI 학습에 쓰이지 않고, Anthropic은 최대 30일 뒤 지워요(이용 정책 위반이 감지되면 최대 2년)<br>· 동의하지 않으면 이용할 수 없어요.</details>
-    <label class="check"><input type="checkbox" id="age"> 만 14세 이상이에요</label>
-    <label class="check"><input type="checkbox" id="ok"> 위 내용을 읽고 내 글을 AI 판정과 상대에게 보내는 데 동의해요</label>
+    ${PRIV_DETAILS()}
+    <label class="check"><input type="checkbox" id="age"> ${CHK_AGE()}</label>
+    <label class="check"><input type="checkbox" id="ok"> ${CHK_OK()}</label>${LANG === 'ja' ? `<p class="small">入力した内容は、判定のため大韓民国（保存）と米国（AI処理：Anthropic）に送られます。両国の個人情報保護制度の概要は個人情報保護委員会のサイトで確認できます。受領者は契約に基づき適切な安全管理措置を講じています。</p>` : ''}
     <div class="err" id="er" hidden></div>
-    <button class="btn" id="go">소장 제출</button>
+    <button class="btn" id="go">${T(`소장 제출`, `Submit complaint`, `訴状を提出`)}</button>
   </form>${footer()}`;
   const pick = (box) => { box.querySelectorAll('.chip').forEach((b) => b.onclick = () => {
-    if (b.dataset.own !== undefined) { const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 12; inp.placeholder = '호칭 입력(12자)'; inp.className = 'ownlabel'; inp.style.marginTop = '6px'; if (!box.nextElementSibling?.classList?.contains('ownlabel')) box.after(inp); inp.focus(); }
+    if (b.dataset.own !== undefined) { const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 12; inp.placeholder = T(`호칭 입력(12자)`, `Enter a name (12 chars)`, `呼び方を入力（12文字）`); inp.className = 'ownlabel'; inp.style.marginTop = '6px'; if (!box.nextElementSibling?.classList?.contains('ownlabel')) box.after(inp); inp.focus(); }
     box.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); }); };
   const pl = document.getElementById('pl'), dl = document.getElementById('dl'); pick(pl); pick(dl);
   const modeBox = document.getElementById('mode');
   modeBox.querySelectorAll('.chip').forEach((b) => b.onclick = () => { modeBox.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    document.getElementById('modehint').textContent = b.dataset.v === 'strict' ? '엄격 판사: 농담 없이 쟁점마다 근거를 따져 실제 판결문처럼 판결합니다.' : '재미 판사: 재치 있는 사건명과 말투로 판결합니다.'; });
+    document.getElementById('modehint').textContent = b.dataset.v === 'strict' ? T(`엄격 판사: 농담 없이 쟁점마다 근거를 따져 실제 판결문처럼 판결합니다.`, `Strict bench: no jokes — weighs the reasoning on each issue, like a formal written verdict.`, `きびしめモード: 冗談なしで争点ごとに根拠を検討し、正式な判決文のように判決します。`) : T(`재미 판사: 재치 있는 사건명과 말투로 판결합니다.`, `Fun bench: rules with a witty case name and a playful tone.`, `おもしろモード: 気の利いた事件名と口調で判決します。`); });
   app.querySelectorAll('.vrow').forEach((b) => b.onclick = () => screenVault(b.dataset.id));
   const pri = document.getElementById('pri');
   if (pri) pri.querySelectorAll('.chip').forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; if (on && pri.querySelectorAll('[aria-pressed=true]').length >= 3) return; b.setAttribute('aria-pressed', on); });
@@ -234,20 +289,20 @@ function screenFile() {
   api({ action: 'config' }).then((c) => {
     const f = document.getElementById('f');
     if (!c.pay_required || !f) return;
-    f.outerHTML = `<div class="card"><h2>소장 접수는 아이폰 앱에서</h2><p>'솔로몬의 판결' 앱에서 사건 한 건(₩1,900)으로 소를 제기할 수 있어요. 상대(피고)는 돈을 내지 않고, 앱이 없어도 초대장 링크로 이 웹에서 답할 수 있어요.</p></div>`;
+    f.outerHTML = `<div class="card"><h2>${T(`소장 접수는 아이폰 앱에서`, `File your complaint in the iPhone app`, `訴状の受付はiPhoneアプリで`)}</h2><p>${T(`'솔로몬의 판결' 앱에서 사건 한 건(₩1,900)으로 소를 제기할 수 있어요. 상대(피고)는 돈을 내지 않고, 앱이 없어도 초대장 링크로 이 웹에서 답할 수 있어요.`, `You can file a case in the "Solomon's Verdict" iPhone app, one purchase per case. The Defendant pays nothing, and can answer right here on the web through the invitation link, even without the app.`, `「ふたりの判決」のiPhoneアプリで、事件1件ごとのお支払い（App Store）で訴えを起こせます。相手（被告）はお支払い不要で、アプリがなくても招待状のリンクからこのウェブで答えられます。`)}</p></div>`;
   }).catch(() => {});
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault(); const er = document.getElementById('er'); er.hidden = true; const btn = document.getElementById('go');
-    busy(btn, true, '솔로몬이 소장을 읽는 중…');
+    busy(btn, true, T(`솔로몬이 소장을 읽는 중…`, `Solomon is reading your complaint…`, `ソロモンが訴状を読んでいます…`));
     try {
-      const r = await api({ action: 'file', lang: 'ko', situation: document.getElementById('sit').value, claim: ta.value, demand: document.getElementById('dem').value,
+      const r = await api({ action: 'file', lang: LANG, situation: document.getElementById('sit').value, claim: ta.value, demand: document.getElementById('dem').value,
         plaintiff_label: labelOf(pl), defendant_label: labelOf(dl), photos,
         mode: modeBox.querySelector('[aria-pressed=true]').dataset.v,
         priors: pri ? [...pri.querySelectorAll('[aria-pressed=true]')].map((b) => { const m = store.all().find((x) => x.id === b.dataset.id); return m && { case_id: m.id, key: m.key }; }).filter(Boolean) : [], age_ok: document.getElementById('age').checked, consent: document.getElementById('ok').checked });
       store.add({ id: r.case_id, key: r.plaintiff_key, role: 'plaintiff', name: r.case_name });
       if (r.status === 'help') { location.hash = caseLink(r.case_id, r.plaintiff_key).split('#')[1]; return; }
       screenSummons(r);
-    } catch (e) { showErr(er, e); busy(btn, false, '소장 제출'); }
+    } catch (e) { showErr(er, e); busy(btn, false, T(`소장 제출`, `Submit complaint`, `訴状を提出`)); }
   };
 }
 
@@ -255,31 +310,32 @@ function screenFile() {
 function screenSummons(r) {
   history.replaceState(null, '', caseLink(r.case_id, r.plaintiff_key));
   const dlink = inviteLink(r.case_id, r.invite);
-  const text = `⚖️ 솔로몬의 판결 초대장\n「${r.case_name}」 — 우리 다툼, AI 재판장 솔로몬에게 같이 맡겨 봐요. 링크를 열면 내 입장을 적을 수 있어요(48시간 안).\n※ 재미로 보는 AI 판정 · 실제 법원과 무관`;
-  app.innerHTML = `${header()}${progress(20, '초대')}
-  <h1>소장이 접수됐습니다</h1>
-  <div class="doc"><h2>접 수</h2><div><span class="k">사건</span> ${esc(r.case_name)}</div><div class="small">피고에게 초대장을 보내십시오. 피고는 솔로몬이 정리한 소장 요지와 질문을 보고 답변합니다.</div></div>
-  <button class="btn kakao" id="sh">초대장 보내기 (카카오톡 등)</button>
-  <button class="btn ghost" id="cp">초대장 링크 복사</button>
-  <div class="card"><h2>원고용 내 사건 링크</h2><p class="small">이 기기에는 저장해 두었습니다. 다른 기기에서 보려면 아래 링크를 보관해 두십시오(남에게 보내지 마십시오).</p><button class="btn ghost" id="mine">내 사건 링크 복사</button></div>
-  <p class="small">피고가 48시간 안에 답하지 않으면 불출석 판결이 납니다.</p>${footer()}`;
-  document.getElementById('sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: '솔로몬의 판결 초대장', text, url: dlink }); else await copy(text + '\n' + dlink, 'cp'); } catch {} };
+  const text = T(`⚖️ 솔로몬의 판결 초대장\n${T('「', '“', '「')}${r.case_name}${T('」', '”', '」')} — 우리 다툼, AI 재판장 솔로몬에게 같이 맡겨 봐요. 링크를 열면 내 입장을 적을 수 있어요(48시간 안).\n※ 재미로 보는 AI 판정 · 실제 법원과 무관`, `⚖️ Solomon's Verdict invitation\n“${r.case_name}” — let's put our spat in AI judge Solomon's hands. Open the link to tell your side (within 48 hours).\n* Verdicts are AI-generated for fun and have no legal effect.`, `⚖️ ふたりの判決 招待状\n「${r.case_name}」 — 私たちのもめごと、AI裁判長ソロモンに一緒にお願いしてみませんか。リンクを開くと自分の言い分を書けます（48時間以内）。\n※ 楽しむためのAI判定 · 実際の裁判とは無関係`); // EN-LEGAL // JA-LEGAL
+  app.innerHTML = `${header()}${progress(20, T(`초대`, `Invitation`, `招待`))}
+  <h1>${T(`소장이 접수됐습니다`, `Your complaint is in`, `訴状を受け付けました`)}</h1>
+  <div class="doc"><h2>${T(`접 수`, `RECEIVED`, `受 付`)}</h2><div><span class="k">${T(`사건`, `Case`, `事件`)}</span> ${esc(r.case_name)}</div><div class="small">${T(`피고에게 초대장을 보내십시오. 피고는 솔로몬이 정리한 소장 요지와 질문을 보고 답변합니다.`, `Send the invitation to the Defendant. The Defendant answers after reading Solomon's summary of your complaint and his questions.`, `被告に招待状を送ってください。被告は、ソロモンがまとめた訴状の要点と質問を見て答弁します。`)}</div></div>
+  <button class="btn kakao" id="sh">${T(`초대장 보내기 (카카오톡 등)`, `Send invitation`, `招待状を送る（LINEなど）`)}</button>
+  <button class="btn ghost" id="cp">${T(`초대장 링크 복사`, `Copy invitation link`, `招待状のリンクをコピー`)}</button>
+  <div class="card"><h2>${T(`원고용 내 사건 링크`, `My case link (Plaintiff)`, `原告用 自分の事件リンク`)}</h2><p class="small">${T(`이 기기에는 저장해 두었습니다. 다른 기기에서 보려면 아래 링크를 보관해 두십시오(남에게 보내지 마십시오).`, `It's saved on this device. To view the case on another device, keep the link below (don't send it to anyone else).`, `この端末には保存してあります。ほかの端末で見るには、下のリンクを保管しておいてください（ほかの人には送らないでください）。`)}</p><button class="btn ghost" id="mine">${T(`내 사건 링크 복사`, `Copy my case link`, `自分の事件リンクをコピー`)}</button></div>
+  <p class="small">${T(`피고가 48시간 안에 답하지 않으면 불출석 판결이 납니다.`, `If the Defendant doesn't answer within 48 hours, a no-show verdict is issued.`, `被告が48時間以内に答えない場合は、欠席判決になります。`)}</p>${footer()}`;
+  document.getElementById('sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: T(`솔로몬의 판결 초대장`, `Solomon's Verdict invitation`, `ふたりの判決 招待状`), text, url: dlink }); else await copy(text + '\n' + dlink, 'cp'); } catch {} };
   document.getElementById('cp').onclick = () => copy(text + '\n' + dlink, 'cp');
   document.getElementById('mine').onclick = () => copy(caseLink(r.case_id, r.plaintiff_key), 'mine');
 }
 async function copy(t, id) {
   const b = document.getElementById(id);
-  try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = '복사했습니다 ✓'; setTimeout(() => b.textContent = o, 1800); }
-  catch { window.prompt('아래를 복사하십시오', t); }
+  try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = T(`복사했습니다 ✓`, `Copied ✓`, `コピーしました ✓`); setTimeout(() => b.textContent = o, 1800); }
+  catch { window.prompt(T(`아래를 복사하십시오`, `Please copy the text below`, `下の内容をコピーしてください`), t); }
 }
 
 // ---------------- 화면: 사건 보기 ----------------
 let poll = null;
 async function screenCase(id, key) {
-  app.innerHTML = `${header()}<p class="small">기록을 불러오는 중…</p>`;
+  app.innerHTML = `${header()}<p class="small">${T(`기록을 불러오는 중…`, `Loading the record…`, `記録を読み込んでいます…`)}</p>`;
   let v;
   try { v = await api({ action: 'view', case_id: id, key }); }
-  catch (e) { app.innerHTML = `${header()}<div class="err">${ERR[e.message] || ERR.server}</div><a class="btn ghost" href="${SITE}">처음으로</a>${footer()}`; return; }
+  catch (e) { app.innerHTML = `${header()}<div class="err">${ERR[e.message] || ERR.server}</div><a class="btn ghost" href="${SITE}">${T(`처음으로`, `Back to start`, `最初へ`)}</a>${footer()}`; return; }
+  setLang(v);
   store.add({ id: v.case_id, key, role: v.role, name: v.case_name, judged: v.status === 'judged' });
   const ctx = { id, key };
   if (v.status === 'help') return screenHelp(v);
@@ -291,96 +347,95 @@ async function screenCase(id, key) {
 // 초대장 링크(참여 전): 미리보기 → 참여하기 → 이 기기 전용 열쇠 받기
 async function screenInvite(id, inv) {
   if (store.all().some((m) => m.id === id && m.role === 'plaintiff')) {
-    app.innerHTML = `${header()}<div class="err">${ERR.self_claim}</div><a class="btn ghost" href="${SITE}">처음으로</a>${footer()}`; return;
+    app.innerHTML = `${header()}<div class="err">${ERR.self_claim}</div><a class="btn ghost" href="${SITE}">${T(`처음으로`, `Back to start`, `最初へ`)}</a>${footer()}`; return;
   }
-  app.innerHTML = `${header()}<p class="small">초대장을 여는 중…</p>`;
+  app.innerHTML = `${header()}<p class="small">${T(`초대장을 여는 중…`, `Opening your invitation…`, `招待状を開いています…`)}</p>`;
   let v;
   try { v = await api({ action: 'peek', case_id: id, invite: inv }); }
   catch (e) {
     const mine = store.all().find((m) => m.id === id && m.role === 'defendant');
     if (e.message === 'already_claimed' && mine) { location.hash = caseLink(id, mine.key).split('#')[1]; return; }
-    app.innerHTML = `${header()}<div class="err">${ERR[e.message] || ERR.server}</div><a class="btn ghost" href="${SITE}">처음으로</a>${footer()}`; return;
+    app.innerHTML = `${header()}<div class="err">${ERR[e.message] || ERR.server}</div><a class="btn ghost" href="${SITE}">${T(`처음으로`, `Back to start`, `最初へ`)}</a>${footer()}`; return;
   }
+  setLang(v);
   screenEnvelope(v, async (btn) => {
-    busy(btn, true, '여는 중…');
+    busy(btn, true, T(`여는 중…`, `Opening…`, `開いています…`));
     try {
       const priors = store.all().filter((m) => m.judged).map((m) => ({ case_id: m.id, key: m.key }));
       const r = await api({ action: 'claim', case_id: id, invite: inv, priors });
       store.add({ id, key: r.key, role: 'defendant', name: v.case_name });
       location.hash = caseLink(id, r.key).split('#')[1];
-    } catch (e) { busy(btn, false, '참여하기'); alert(ERR[e.message] || ERR.server); }
+    } catch (e) { busy(btn, false, T(`참여하기`, `Join`, `参加する`)); alert(ERR[e.message] || ERR.server); }
   });
 }
 function screenEnvelope(v, next) {
   app.innerHTML = `${header()}
-  <div class="env"><div class="envelope" role="img" aria-label="봉인된 초대장 봉투"><div class="wax">⚖️</div></div></div>
-  <h1 style="text-align:center">초대장이 도착했습니다</h1>
-  <div class="doc"><h2>초 대 장</h2>
-    <div><span class="k">사건</span> ${esc(v.case_name)}</div>
-    <div><span class="k">원고</span> ${esc(v.other_label)} &nbsp; <span class="k">피고</span> ${esc(v.my_label)}</div>
-    <div><span class="k">재판부</span> ${MODE(v.mode)}${v.prior_count ? ` · 이전 판결 ${v.prior_count}건 참작` : ''}</div>
-    <div>상대가 이 다툼을 솔로몬에게 맡겼어요. 마감(${esc(fmtDue(v.due_at))})까지 내 입장을 적어 주세요. 적지 않으면 상대의 이야기만으로 재미 판정이 나와요.</div>
-    <div class="seal">AI 법정 재판장 솔로몬</div>
-    <div class="small">※ 이것은 재미로 보는 AI 판정 서비스입니다. 실제 법원·수사기관과 무관하며 법적 효력이 없습니다.</div></div>
-  <p class="small">참여하면 이 기기에서만 사건을 이어갈 수 있습니다. 초대장 링크는 한 번만 쓸 수 있어요.</p>
-  <button class="btn" id="go">참여하기</button>${footer()}`;
+  <div class="env"><div class="envelope" role="img" aria-label="${T(`봉인된 초대장 봉투`, `Sealed invitation envelope`, `封をされた招待状の封筒`)}"><div class="wax">⚖️</div></div></div>
+  <h1 style="text-align:center">${T(`초대장이 도착했습니다`, `An invitation has arrived`, `招待状が届きました`)}</h1>
+  <div class="doc"><h2>${T(`초 대 장`, `INVITATION`, `招 待 状`)}</h2>
+    <div><span class="k">${T(`사건`, `Case`, `事件`)}</span> ${esc(v.case_name)}</div>
+    <div><span class="k">${T(`원고`, `Plaintiff`, `原告`)}</span> ${esc(v.other_label)} &nbsp; <span class="k">${T(`피고`, `Defendant`, `被告`)}</span> ${esc(v.my_label)}</div>
+    <div><span class="k">${T(`재판부`, `Bench`, `裁判モード`)}</span> ${MODE(v.mode)}${PRIOR(v.prior_count)}</div>
+    <div>${T(`상대가 이 다툼을 솔로몬에게 맡겼어요. 마감(${esc(fmtDue(v.due_at))})까지 내 입장을 적어 주세요. 적지 않으면 상대의 이야기만으로 재미 판정이 나와요.`, `The other person put this dispute in Solomon's hands. Please write your side by ${esc(fmtDue(v.due_at))}. If you don't, the fun verdict will be based only on their story.`, `相手がこのもめごとをソロモンに任せました。期限（${esc(fmtDue(v.due_at))}）までに自分の言い分を書いてください。書かない場合は、相手の話だけでおもしろ判定が出ます。`)}</div>
+    <div class="seal">${T(`AI 법정 재판장 솔로몬`, `Solomon, AI Judge`, `AI裁判長ソロモン`)}</div>
+    <div class="small">${ENV_NOTE()}</div></div>
+  <p class="small">${T(`참여하면 이 기기에서만 사건을 이어갈 수 있습니다. 초대장 링크는 한 번만 쓸 수 있어요.`, `Once you join, you can continue the case only on this device. The invitation link works only once.`, `参加すると、この端末でのみ事件を続けられます。招待状のリンクは一度しか使えません。`)}</p>
+  <button class="btn" id="go">${T(`참여하기`, `Join`, `参加する`)}</button>${footer()}`;
   const g = document.getElementById('go'); g.onclick = () => next(g);
 }
 function screenWrite(v, ctx) {
   const isD = v.role === 'defendant', first = isD && v.status === 'answer', fin = v.status === 'final', apl = v.status === 'appeal';
-  const needC = !(v.my_submissions && v.my_submissions.length);   // 처음 글 내는 사람은 어느 단계든 동의(앱 needConsent와 같음)
   const otherLeft = !!(v.left && !v.left.mine);   // 상대가 사건을 그만둠(v7b)
   const max = first ? MAXLEN.answer : fin ? (v.left ? MAXLEN.arg : MAXLEN.final) : MAXLEN.arg;   // 상대가 그만둔 뒤 마지막 변론 900자(감사 v7b3-1)
   const o1 = v.verdict?.order || {};
-  const title = apl ? '항소 답변서를 제출하십시오' : first ? '답변서를 제출하십시오' : fin ? '최종변론을 하십시오' : `변론 ${v.round}회 — 솔로몬의 질문에 답하십시오`;
+  const title = apl ? T(`항소 답변서를 제출하십시오`, `Submit your appeal response`, `控訴答弁書を提出してください`) : first ? T(`답변서를 제출하십시오`, `Submit your answer`, `答弁書を提出してください`) : fin ? T(`최종변론을 하십시오`, `Give your closing statement`, `最終弁論をしてください`) : T(`변론 ${v.round}회 — 솔로몬의 질문에 답하십시오`, `Argument ${v.round} — answer Solomon's questions`, `弁論${v.round}回目 — ソロモンの質問に答えてください`);
   const left = (v.max_rounds || 6) - (v.round || 0);
   app.innerHTML = `${header()}${progress(v.progress, stageOf(v))}
-  <h1>${title}</h1><div class="small">사건: ${esc(v.case_name)} · ${MODE(v.mode)} · 마감 ${esc(fmtDue(v.due_at))}</div>
-  ${apl ? `<div class="sum"><b>1심 판결</b><br>원고 ${o1.plaintiff ?? '-'}% : 피고 ${o1.defendant ?? '-'}%</div>${v.appeal?.summary ? `<div class="sum"><b>상대의 항소 요지</b><br>${esc(v.appeal.summary)}</div>` : ''}<p class="small">항소 답변서를 내면 솔로몬이 1심 기록과 양쪽 글을 다시 보고 2심 판결을 내립니다. 2심이 마지막 판결이에요.</p>` : ''}
-  ${v.claim_summary ? `<div class="sum"><b>소장 요지</b><br>${esc(v.claim_summary)}</div>` : ''}
-  ${v.answer_summary ? `<div class="sum"><b>피고 답변 요지</b><br>${esc(v.answer_summary)}</div>` : ''}
-  ${v.issues?.length ? `<div class="sum"><b>쟁점</b><ol style="margin:4px 0 0;padding-left:20px">${v.issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
-  ${(v.questions = (v.questions || []).filter((x) => !String(x).startsWith('[항소 요지]'))).length ? `<div class="q"><b>솔로몬 → ${isD ? '피고' : '원고'}</b><ol>${v.questions.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
-  ${fin && otherLeft ? `<div class="q"><b>솔로몬</b><br>상대가 사건을 그만두었습니다. 마지막으로 하고 싶은 말이 있으면 아래에 적어 내고, 없으면 바로 판결을 받으세요. 마감까지 아무것도 하지 않으면 지금까지의 기록으로 판결합니다.</div><button class="btn ghost" id="wv" type="button">할 말 없음 · 바로 판결 받기</button><div class="err" id="wver" hidden></div>` : ''}
-  ${fin && !otherLeft ? `<div class="q"><b>솔로몬</b><br>${v.capped ? `변론 ${v.max_rounds}회를 모두 썼습니다.${v.can_extend ? ' 변론 3회 추가는 아이폰 앱에서 할 수 있어요.' : ''}` : '양측 주장을 충분히 들었으므로 변론을 종결합니다.'} 마지막으로 재판부가 꼭 기억해 주길 바라는 점을 정리하십시오. 새 이야기보다 핵심을 짧게.${v.other_final_done ? '<br><span class="small">상대는 최종변론을 냈습니다.</span>' : ''}</div>` : ''}
-  ${v.status === 'arg' ? `<p class="small">⚖️ 변론 ${v.round}회째 · ${v.max_rounds}회 중 ${Math.max(0, left)}회 남음${left <= 1 && v.can_extend ? ` — 변론 3회 추가는 아이폰 앱에서 할 수 있어요` : ''}</p>` : ''}
-  <p class="small">🔒 상대의 원문은 판결이 나면 공개됩니다.</p>
+  <h1>${title}</h1><div class="small">${T(`사건: ${esc(v.case_name)} · ${MODE(v.mode)} · 마감 ${esc(fmtDue(v.due_at))}`, `Case: ${esc(v.case_name)} · ${MODE(v.mode)} · Due ${esc(fmtDue(v.due_at))}`, `事件: ${esc(v.case_name)} · ${MODE(v.mode)} · 期限 ${esc(fmtDue(v.due_at))}`)}</div>
+  ${apl ? `<div class="sum">${T(`<b>1심 판결</b><br>원고 ${o1.plaintiff ?? '-'}% : 피고 ${o1.defendant ?? '-'}%`, `<b>First verdict</b><br>Plaintiff ${o1.plaintiff ?? '-'}% : Defendant ${o1.defendant ?? '-'}%`, `<b>第1審判決</b><br>原告 ${o1.plaintiff ?? '-'}% : 被告 ${o1.defendant ?? '-'}%`)}</div>${v.appeal?.summary ? `<div class="sum">${T(`<b>상대의 항소 요지</b>`, `<b>The other side's appeal, summarized</b>`, `<b>相手の控訴の要点</b>`)}<br>${esc(v.appeal.summary)}</div>` : ''}<p class="small">${T(`항소 답변서를 내면 솔로몬이 1심 기록과 양쪽 글을 다시 보고 2심 판결을 내립니다. 2심이 마지막 판결이에요.`, `Once you submit your appeal response, Solomon reviews the first-round record and both sides' writing and issues the appeal verdict. The appeal verdict is the final one.`, `控訴答弁書を出すと、ソロモンが第1審の記録と双方の文章をもう一度見て、控訴審の判決を出します。控訴審が最後の判決です。`)}</p>` : ''}
+  ${v.claim_summary ? `<div class="sum">${T(`<b>소장 요지</b>`, `<b>Complaint summary</b>`, `<b>訴状の要点</b>`)}<br>${esc(v.claim_summary)}</div>` : ''}
+  ${v.answer_summary ? `<div class="sum">${T(`<b>피고 답변 요지</b>`, `<b>Defendant's answer, summarized</b>`, `<b>被告の答弁の要点</b>`)}<br>${esc(v.answer_summary)}</div>` : ''}
+  ${v.issues?.length ? `<div class="sum">${T(`<b>쟁점</b>`, `<b>Key issues</b>`, `<b>争点</b>`)}<ol style="margin:4px 0 0;padding-left:20px">${v.issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+  ${(v.questions = (v.questions || []).filter((x) => !String(x).startsWith('[항소 요지]'))).length ? `<div class="q"><b>${T('솔로몬', 'Solomon', 'ソロモン')} → ${isD ? T(`피고`, `Defendant`, `被告`) : T(`원고`, `Plaintiff`, `原告`)}</b><ol>${v.questions.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+  ${fin && otherLeft ? `<div class="q">${T(`<b>솔로몬</b>`, `<b>Solomon</b>`, `<b>ソロモン</b>`)}<br>${T(`상대가 사건을 그만두었습니다. 마지막으로 하고 싶은 말이 있으면 아래에 적어 내고, 없으면 바로 판결을 받으세요. 마감까지 아무것도 하지 않으면 지금까지의 기록으로 판결합니다.`, `The other person has left the case. If you have anything last to say, write it below; if not, go straight to the verdict. If you do nothing by the deadline, Solomon will rule on the record so far.`, `相手が事件をやめました。最後に言いたいことがあれば下に書いて提出し、なければそのまま判決を受けてください。期限までに何もしなければ、これまでの記録で判決します。`)}</div><button class="btn ghost" id="wv" type="button">${T(`할 말 없음 · 바로 판결 받기`, `Nothing to add · get the verdict now`, `言うことなし · すぐ判決を受ける`)}</button><div class="err" id="wver" hidden></div>` : ''}
+  ${fin && !otherLeft ? `<div class="q">${T(`<b>솔로몬</b>`, `<b>Solomon</b>`, `<b>ソロモン</b>`)}<br>${v.capped ? `${T(`변론 ${v.max_rounds}회를 모두 썼습니다.`, `All ${v.max_rounds} argument rounds have been used.`, `弁論${v.max_rounds}回をすべて使いました。`)}${v.can_extend ? T(` 변론 3회 추가는 아이폰 앱에서 할 수 있어요.`, ` You can add 3 more argument rounds in the iPhone app.`, ` 弁論3回の追加は、iPhoneアプリでできます。`) : ''}` : T(`양측 주장을 충분히 들었으므로 변론을 종결합니다.`, `Both sides have been heard, so the arguments are closed.`, `双方の主張を十分に聞いたので、弁論を終結します。`)}${T(` 마지막으로 재판부가 꼭 기억해 주길 바라는 점을 정리하십시오. 새 이야기보다 핵심을 짧게.`, ` Finally, sum up what you most want the bench to remember. Keep it short and to the point rather than adding new stories.`, ` 最後に、ソロモンにぜひ覚えておいてほしい点をまとめてください。新しい話より、要点を短く。`)}${v.other_final_done ? `<br><span class="small">${T(`상대는 최종변론을 냈습니다.`, `The other person has given their closing statement.`, `相手は最終弁論を出しました。`)}</span>` : ''}</div>` : ''}
+  ${v.status === 'arg' ? `<p class="small">⚖️ ${T(`변론 ${v.round}회째 · ${v.max_rounds}회 중 ${Math.max(0, left)}회 남음`, `Argument ${v.round} · ${Math.max(0, left)} of ${v.max_rounds} left`, `弁論${v.round}回目 · ${v.max_rounds}回中、残り${Math.max(0, left)}回`)}${left <= 1 && v.can_extend ? T(` — 변론 3회 추가는 아이폰 앱에서 할 수 있어요`, ` — you can add 3 more argument rounds in the iPhone app`, ` — 弁論3回の追加は、iPhoneアプリでできます`) : ''}</p>` : ''}
+  <p class="small">🔒 ${T(`상대의 원문은 판결이 나면 공개됩니다.`, `The other person's original text is revealed once the verdict is out.`, `相手の原文は、判決が出ると公開されます。`)}</p>
   ${counselBlock(v.role, v.counsel_left)}
   <form class="card" id="f">
-    ${first ? `<label for="lab">내(피고) 호칭 (선택)</label><input type="text" id="lab" maxlength="12" value="${esc(v.my_label)}">` : ''}
-    <p class="small">편하게 쓰세요. 판결문에서는 솔로몬이 원고·피고로 가려요. 전화번호·주소, 그리고 다른 사람(친구·선생님 등)의 실명은 빼 주세요.</p>
-    <label for="t">${apl ? '항소 답변서' : first ? '답변과 나의 주장' : fin ? '최종변론' : '변론'}</label>
-    <textarea id="t" maxlength="${max}" placeholder="${fin ? '재판부가 꼭 기억해 주길 바라는 핵심을 짧게 정리해 주십시오.' : '질문에 답하고, 하고 싶은 말을 적어 주십시오.'} 전화번호·주소는 빼 주세요." required></textarea><div class="count" id="cc"></div>
+    ${first ? `<label for="lab">${T(`내(피고) 호칭 (선택)`, `My name as Defendant (optional)`, `自分（被告）の呼び方（任意）`)}</label><input type="text" id="lab" maxlength="12" value="${esc(v.my_label)}">` : ''}
+    <p class="small">${T(`편하게 쓰세요. 판결문에서는 솔로몬이 원고·피고로 가려요. 전화번호·주소, 그리고 다른 사람(친구·선생님 등)의 실명은 빼 주세요.`, `Write casually. In the verdict, Solomon will refer to the two of you as Plaintiff and Defendant. Please leave out phone numbers, addresses, and other people's real names (friends, teachers, etc.).`, `気軽に書いてください。判決文ではソロモンが原告・被告と呼びます。電話番号・住所、ほかの人（友だち・先生など）の実名は書かないでください。`)}</p>
+    <label for="t">${apl ? T(`항소 답변서`, `Appeal response`, `控訴答弁書`) : first ? T(`답변과 나의 주장`, `Your answer and your case`, `答弁と自分の主張`) : fin ? T(`최종변론`, `Closing statement`, `最終弁論`) : T(`변론`, `Argument`, `弁論`)}</label>
+    <textarea id="t" maxlength="${max}" placeholder="${fin ? T(`재판부가 꼭 기억해 주길 바라는 핵심을 짧게 정리해 주십시오.`, `Sum up, briefly, the key point you most want the bench to remember.`, `ソロモンにぜひ覚えておいてほしい要点を、短くまとめてください。`) : T(`질문에 답하고, 하고 싶은 말을 적어 주십시오.`, `Answer the questions and write whatever you want to say.`, `質問に答えて、言いたいことを書いてください。`)} ${T(`전화번호·주소는 빼 주세요.`, `Please leave out phone numbers and addresses.`, `電話番号・住所は書かないでください。`)}" required></textarea><div class="count" id="cc"></div>
     ${photoBlock()}
-    ${needC ? `<details class="small"><summary>개인정보 자세히 보기</summary>· 목적: 두 사람의 글로 재미 판정 만들기<br>· 저장: 사건 개요, 호칭, 각자의 글·사진, 솔로몬의 질문·요지, 판결(이름·연락처·IP 원문·시각은 저장하지 않아요. 전화번호·이메일 모양은 자동으로 가려요)<br>· 보관: 글·사진은 판결 7일 뒤 지워요. 상대가 답하지 않은 사건은 판결 뒤 같은 규칙. 판결문(비율·사건명·이유)은 1년 뒤 지워요. 도움 안내로 끝난 사건은 바로 지워요<br>· 보내는 곳: 저장소 Supabase(대한민국 서울), AI 판정 Anthropic PBC(미국) — 판정할 때 인터넷으로 보냄. 보낸 글은 AI 학습에 쓰이지 않고, Anthropic은 최대 30일 뒤 지워요(이용 정책 위반이 감지되면 최대 2년)<br>· 동의하지 않으면 이용할 수 없어요.</details>
-    <label class="check"><input type="checkbox" id="age"> 만 14세 이상이에요</label>
-    <label class="check"><input type="checkbox" id="ok"> 위 내용을 읽고 내 글을 AI 판정과 상대에게 보내는 데 동의해요</label>` : ''}
+    ${first ? `${PRIV_DETAILS()}
+    <label class="check"><input type="checkbox" id="age"> ${CHK_AGE()}</label>
+    <label class="check"><input type="checkbox" id="ok"> ${CHK_OK()}</label>${LANG === 'ja' ? `<p class="small">入力した内容は、判定のため大韓民国（保存）と米国（AI処理：Anthropic）に送られます。両国の個人情報保護制度の概要は個人情報保護委員会のサイトで確認できます。受領者は契約に基づき適切な安全管理措置を講じています。</p>` : ''}` : ''}
     <div class="err" id="er" hidden></div>
-    <button class="btn" id="go">${apl ? '항소 답변서 제출' : first ? '답변서 제출' : fin ? '최종변론 제출' : '변론 제출'}</button>
+    <button class="btn" id="go">${apl ? T(`항소 답변서 제출`, `Submit appeal response`, `控訴答弁書を提出`) : first ? T(`답변서 제출`, `Submit answer`, `答弁書を提出`) : fin ? T(`최종변론 제출`, `Submit closing statement`, `最終弁論を提出`) : T(`변론 제출`, `Submit argument`, `弁論を提出`)}</button>
   </form>
-  <button class="btn ghost" id="mine" type="button">내 사건 링크 복사</button>
+  <button class="btn ghost" id="mine" type="button">${T(`내 사건 링크 복사`, `Copy my case link`, `自分の事件リンクをコピー`)}</button>
   ${leaveBlock(!otherLeft)}
-  ${v.my_submissions?.length ? `<details><summary>내가 낸 글 보기</summary>${v.my_submissions.map((s) => `<div class="rec"><b>${kindLabel(s.kind)}</b>\n${esc(s.body)}</div>`).join('')}</details>` : ''}
+  ${v.my_submissions?.length ? `<details><summary>${T(`내가 낸 글 보기`, `View what I submitted`, `自分が出した文章を見る`)}</summary>${v.my_submissions.map((s) => `<div class="rec"><b>${kindLabel(s.kind)}</b>\n${esc(s.body)}</div>`).join('')}</details>` : ''}
   ${footer()}`;
   const ta = document.getElementById('t'); counter(ta, document.getElementById('cc'), max);
   document.getElementById('mine').onclick = () => copy(caseLink(ctx.id, ctx.key), 'mine');
   wireLeave(ctx);
   const wv = document.getElementById('wv');
   if (wv) { let armed = false; wv.onclick = async () => {
-    if (!armed) { armed = true; wv.textContent = '정말 바로 판결 받기'; return; }
-    busy(wv, true, '솔로몬이 판결문을 쓰는 중…');
+    if (!armed) { armed = true; wv.textContent = T(`정말 바로 판결 받기`, `Really get the verdict now?`, `本当にすぐ判決を受ける`); return; }
+    busy(wv, true, T(`솔로몬이 판결문을 쓰는 중…`, `Solomon is writing the verdict…`, `ソロモンが判決文を書いています…`));
     try { const r = await api({ action: 'waive', case_id: ctx.id, key: ctx.key }); if (r.status === 'judged') return screenVerdict(r); if (r.status === 'help') return screenHelp(r); screenCase(ctx.id, ctx.key); }
-    catch (e) { showErr(document.getElementById('wver'), e); busy(wv, false, '할 말 없음 · 바로 판결 받기'); armed = false; }
+    catch (e) { showErr(document.getElementById('wver'), e); busy(wv, false, T(`할 말 없음 · 바로 판결 받기`, `Nothing to add · get the verdict now`, `言うことなし · すぐ判決を受ける`)); armed = false; }
   }; }
   const photos = photoPicker(document.getElementById('f'));
   wireCounsel(app, ctx, ta);
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault(); const er = document.getElementById('er'); er.hidden = true; const btn = document.getElementById('go'); const lbl = btn.textContent;
-    busy(btn, true, apl || (fin && (v.other_final_done || otherLeft)) ? '솔로몬이 판결문을 쓰는 중…' : '솔로몬이 검토하는 중…');
+    busy(btn, true, apl || (fin && (v.other_final_done || otherLeft)) ? T(`솔로몬이 판결문을 쓰는 중…`, `Solomon is writing the verdict…`, `ソロモンが判決文を書いています…`) : T(`솔로몬이 검토하는 중…`, `Solomon is reviewing…`, `ソロモンが確認しています…`));
     try {
       const body = { action: 'reply', case_id: ctx.id, key: ctx.key, text: ta.value, photos, expect_kind: apl ? 'appeal_answer' : first ? 'answer' : fin ? `final_${v.role}` : `arg${v.round}` };
-      if (first) body.label = document.getElementById('lab').value;
-      if (needC) Object.assign(body, { age_ok: document.getElementById('age').checked, consent: document.getElementById('ok').checked });
+      if (first) Object.assign(body, { label: document.getElementById('lab').value, age_ok: document.getElementById('age').checked, consent: document.getElementById('ok').checked });
       const r = await api(body);
       if (r.status === 'judged') return screenVerdict(r);
       if (r.status === 'help') return screenHelp(r);
@@ -389,25 +444,25 @@ function screenWrite(v, ctx) {
   };
 }
 function screenWait(v, ctx) {
-  const other = v.role === 'plaintiff' ? '피고' : '원고';
+  const other = v.role === 'plaintiff' ? T(`피고`, `Defendant`, `被告`) : T(`원고`, `Plaintiff`, `原告`);
   const fin = v.status === 'final', apl = v.status === 'appeal', judging = !!v.judging;
   const iLeft = !!(v.left && v.left.mine);   // 내가 그만둠(v7b)
   app.innerHTML = `${header()}${progress(v.progress, stageOf(v))}
-  <h1>${iLeft && !judging ? '사건을 그만두었습니다' : judging ? '솔로몬이 판결문을 쓰고 있습니다' : apl ? `${other}의 항소 답변을 기다립니다` : fin ? `${other}의 최종변론을 기다립니다` : `${other} 차례입니다`}</h1><div class="small">사건: ${esc(v.case_name)} · 마감 ${esc(fmtDue(v.due_at))}</div>
-  <div class="card">${iLeft && !judging ? `<p>더 쓰지 않아도 됩니다. 상대가 마지막 변론을 내거나 '할 말 없음'을 고르면(늦어도 마감 때) 솔로몬이 지금까지의 기록으로 판결합니다.</p>` : judging ? `<p>양쪽 글이 모두 접수됐습니다. 판결문이 준비되면 이 화면에 바로 나옵니다.</p><p class="small">화면을 닫아도 판결은 그대로 진행됩니다.</p>` : apl ? `<p>항소를 접수했습니다. ${other}가 항소 답변서를 내면 바로 2심 판결을 선고합니다.</p><p class="small">마감까지 ${other}가 내지 않으면 지금까지의 기록으로 판결합니다.</p>` : fin ? `<p>내 최종변론은 접수됐습니다. ${other}가 최종변론을 내면 바로 1심 판결이 선고됩니다.</p>
-  <p class="small">마감까지 ${other}가 내지 않으면 지금까지의 기록으로 판결합니다.</p>` : `<p>솔로몬이 ${other}에게 ${v.status === 'answer' ? '초대장과 질문' : '자료제출명령'}을 보냈습니다. ${other}가 답하면 다음 절차가 열립니다.</p>
-  <p class="small">이 화면을 닫아도 됩니다. 같은 링크로 다시 오면 진행 상황을 볼 수 있습니다. 마감까지 ${other}가 답하지 않으면 불출석 판결이 납니다.</p>`}</div>
+  <h1>${iLeft && !judging ? T(`사건을 그만두었습니다`, `You left the case`, `事件をやめました`) : judging ? T(`솔로몬이 판결문을 쓰고 있습니다`, `Solomon is writing the verdict`, `ソロモンが判決文を書いています`) : apl ? T(`${other}의 항소 답변을 기다립니다`, `Waiting for the ${other}'s appeal response`, `${other}の控訴答弁を待っています`) : fin ? T(`${other}의 최종변론을 기다립니다`, `Waiting for the ${other}'s closing statement`, `${other}の最終弁論を待っています`) : T(`${other} 차례입니다`, `It's the ${other}'s turn`, `${other}の番です`)}</h1><div class="small">${T(`사건: ${esc(v.case_name)} · 마감 ${esc(fmtDue(v.due_at))}`, `Case: ${esc(v.case_name)} · Due ${esc(fmtDue(v.due_at))}`, `事件: ${esc(v.case_name)} · 期限 ${esc(fmtDue(v.due_at))}`)}</div>
+  <div class="card">${iLeft && !judging ? `<p>${T(`더 쓰지 않아도 됩니다. 상대가 마지막 변론을 내거나 '할 말 없음'을 고르면(늦어도 마감 때) 솔로몬이 지금까지의 기록으로 판결합니다.`, `You don't need to write anything more. Once the other person submits a last argument or picks 'Nothing to add' (by the deadline at the latest), Solomon rules on the record so far.`, `これ以上書かなくても大丈夫です。相手が最後の弁論を出すか「言うことなし」を選ぶと（遅くとも期限に）、ソロモンがこれまでの記録で判決します。`)}</p>` : judging ? `<p>${T(`양쪽 글이 모두 접수됐습니다. 판결문이 준비되면 이 화면에 바로 나옵니다.`, `Both sides have submitted. When the verdict is ready, it will appear right on this screen.`, `双方の文章がそろいました。判決文の準備ができたら、この画面にすぐ表示されます。`)}</p><p class="small">${T(`화면을 닫아도 판결은 그대로 진행됩니다.`, `The verdict will keep moving along even if you close this screen.`, `画面を閉じても、判決はそのまま進みます。`)}</p>` : apl ? `<p>${T(`항소를 접수했습니다. ${other}가 항소 답변서를 내면 바로 2심 판결을 선고합니다.`, `Your appeal is in. As soon as the ${other} submits an appeal response, the appeal verdict will be issued.`, `控訴を受け付けました。${other}が控訴答弁書を出したら、すぐに控訴審の判決を言い渡します。`)}</p><p class="small">${T(`마감까지 ${other}가 내지 않으면 지금까지의 기록으로 판결합니다.`, `If the ${other} doesn't submit by the deadline, Solomon will rule on the record so far.`, `期限までに${other}が出さない場合は、これまでの記録で判決します。`)}</p>` : fin ? `<p>${T(`내 최종변론은 접수됐습니다. ${other}가 최종변론을 내면 바로 1심 판결이 선고됩니다.`, `Your closing statement is in. As soon as the ${other} gives theirs, the first verdict will be issued.`, `自分の最終弁論は受け付けました。${other}が最終弁論を出したら、すぐに第1審の判決が言い渡されます。`)}</p>
+  <p class="small">${T(`마감까지 ${other}가 내지 않으면 지금까지의 기록으로 판결합니다.`, `If the ${other} doesn't submit by the deadline, Solomon will rule on the record so far.`, `期限までに${other}が出さない場合は、これまでの記録で判決します。`)}</p>` : `<p>${T(`솔로몬이 ${other}에게 ${v.status === 'answer' ? '초대장과 질문' : '자료제출명령'}을 보냈습니다. ${other}가 답하면 다음 절차가 열립니다.`, `Solomon has sent the ${other} ${v.status === 'answer' ? 'the invitation and questions' : 'a request for materials'}. Once the ${other} responds, the next step opens.`, `ソロモンが${other}に${v.status === 'answer' ? '招待状と質問' : '資料提出の依頼'}を送りました。${other}が答えると、次の手続きが開きます。`)}</p>
+  <p class="small">${T(`이 화면을 닫아도 됩니다. 같은 링크로 다시 오면 진행 상황을 볼 수 있습니다. 마감까지 ${other}가 답하지 않으면 불출석 판결이 납니다.`, `You can close this screen. Come back with the same link to see how things are going. If the ${other} doesn't respond by the deadline, a no-show verdict is issued.`, `この画面を閉じても大丈夫です。同じリンクでまた来ると、進み具合を見られます。期限までに${other}が答えない場合は、欠席判決になります。`)}</p>`}</div>
   ${v.role === 'plaintiff' && v.status === 'answer' ? (v.defendant_joined
-    ? `<p class="small">✅ 피고가 참여했습니다. 답변서를 쓰는 중입니다.</p>`
-    : `<div class="card"><p class="small">⏳ 피고가 아직 초대장을 열지 않았습니다. 링크를 잃어버렸다면 새 초대장을 만드십시오(예전 링크는 못 쓰게 됩니다).</p><button class="btn ghost" id="ri">초대장 다시 만들기</button><div class="err" id="rier" hidden></div></div>`) : ''}
-  <button class="btn ghost" id="mine">내 사건 링크 복사</button>
-  <button class="btn ghost" id="rf">새로고침</button>${leaveBlock(!iLeft)}${footer()}`;
+    ? `<p class="small">✅ ${T(`피고가 참여했습니다. 답변서를 쓰는 중입니다.`, `The Defendant has joined and is writing an answer.`, `被告が参加しました。答弁書を書いているところです。`)}</p>`
+    : `<div class="card"><p class="small">⏳ ${T(`피고가 아직 초대장을 열지 않았습니다. 링크를 잃어버렸다면 새 초대장을 만드십시오(예전 링크는 못 쓰게 됩니다).`, `The Defendant hasn't opened the invitation yet. If the link got lost, create a new invitation (the old link will stop working).`, `被告はまだ招待状を開いていません。リンクをなくした場合は、新しい招待状を作ってください（古いリンクは使えなくなります）。`)}</p><button class="btn ghost" id="ri">${T(`초대장 다시 만들기`, `Create a new invitation`, `招待状を作り直す`)}</button><div class="err" id="rier" hidden></div></div>`) : ''}
+  <button class="btn ghost" id="mine">${T(`내 사건 링크 복사`, `Copy my case link`, `自分の事件リンクをコピー`)}</button>
+  <button class="btn ghost" id="rf">${T(`새로고침`, `Refresh`, `更新`)}</button>${leaveBlock(!iLeft)}${footer()}`;
   document.getElementById('mine').onclick = () => copy(caseLink(ctx.id, ctx.key), 'mine');
   const ri = document.getElementById('ri');
   if (ri) ri.onclick = async () => {
-    busy(ri, true, '만드는 중…');
+    busy(ri, true, T(`만드는 중…`, `Creating…`, `作成中…`));
     try { const r = await api({ action: 'reinvite', case_id: ctx.id, key: ctx.key }); clearInterval(poll); screenSummons({ ...r, plaintiff_key: ctx.key }); }
-    catch (e) { showErr(document.getElementById('rier'), e); busy(ri, false, '초대장 다시 만들기'); }
+    catch (e) { showErr(document.getElementById('rier'), e); busy(ri, false, T(`초대장 다시 만들기`, `Create a new invitation`, `招待状を作り直す`)); }
   };
   document.getElementById('rf').onclick = () => screenCase(ctx.id, ctx.key);
   wireLeave(ctx);
@@ -418,12 +473,12 @@ function screenWait(v, ctx) {
 }
 // 사건 그만하기 · 신고(v7b 10-29 · 애플 1.2 이용자 차단) — 웹(피고·원고) 공통
 function leaveBlock(showLeave = true) {
-  return `<details class="card small" id="lv"><summary>상대가 불편하게 하나요? 신고${showLeave ? ' · 상대 차단(사건 그만하기)' : ''}</summary>
-  <p>신고하면 사유만 담당자에게 가요. 그만두면 나는 더 쓰지 않고 상대의 글도 더 받지 않아요. 상대는 마지막 변론을 한 번 내거나 바로 판결을 받을 수 있고, 그 뒤 솔로몬이 지금까지의 기록으로 판결해요. 상대가 답하기 전에 원고가 그만두면 사건이 닫혀요. 내가 항소한 2심이면 항소를 취하하고 1심이 확정돼요. 그만둔 사건은 항소·정관·배심원이 열리지 않아요. 되돌릴 수 없어요.</p>
-  <textarea id="lvr" maxlength="200" placeholder="사유(신고할 때는 꼭 · 그만둘 때는 선택)"></textarea>
+  return `<details class="card small" id="lv"><summary>${T(`상대가 불편하게 하나요? 신고`, `Is the other person bothering you? Report`, `相手に嫌な思いをさせられていますか？ 通報`)}${showLeave ? T(` · 상대 차단(사건 그만하기)`, ` · Block them (leave the case)`, ` · 相手をブロック（事件をやめる）`) : ''}</summary>
+  <p>${T(`신고하면 사유만 담당자에게 가요. 그만두면 나는 더 쓰지 않고 상대의 글도 더 받지 않아요. 상대는 마지막 변론을 한 번 내거나 바로 판결을 받을 수 있고, 그 뒤 솔로몬이 지금까지의 기록으로 판결해요. 상대가 답하기 전에 원고가 그만두면 사건이 닫혀요. 내가 항소한 2심이면 항소를 취하하고 1심이 확정돼요. 그만둔 사건은 항소·정관·배심원이 열리지 않아요. 되돌릴 수 없어요.`, `Reporting sends only your reason to our team. If you leave, you stop writing and stop receiving the other person's writing. The other person can submit one last argument or go straight to the verdict, and then Solomon rules on the record so far. If the Plaintiff leaves before the Defendant answers, the case closes. If you leave during an appeal you filed, the appeal is withdrawn and the first verdict stands. A case that has been left cannot go on to an appeal, a Peace Pact, or a jury. This can't be undone.`, `通報すると、理由だけが担当者に届きます。やめると、自分はそれ以上書かず、相手の文章も受け取らなくなります。相手は最後の弁論を一度出すか、すぐ判決を受けることができ、そのあとソロモンがこれまでの記録で判決します。相手が答える前に原告がやめた場合は、事件が終了します。自分が控訴した控訴審でやめた場合は、控訴を取り下げたことになり、第1審が確定します。やめた事件では、控訴・ピース協定・陪審員は利用できません。元に戻せません。`)}</p>
+  <textarea id="lvr" maxlength="200" placeholder="${T(`사유(신고할 때는 꼭 · 그만둘 때는 선택)`, `Reason (required to report · optional to leave)`, `理由（通報するときは必須 · やめるときは任意）`)}"></textarea>
   <div class="err" id="lver" hidden></div>
-  <button class="btn ghost" id="rp" type="button">신고 보내기</button>
-  ${showLeave ? '<button class="btn ghost" id="lvgo" type="button">상대 차단 · 사건 그만하기</button>' : ''}</details>`;
+  <button class="btn ghost" id="rp" type="button">${T(`신고 보내기`, `Send report`, `通報を送る`)}</button>
+  ${showLeave ? '<button class="btn ghost" id="lvgo" type="button">' + T(`상대 차단 · 사건 그만하기`, `Block them · leave the case`, `相手をブロック · 事件をやめる`) + '</button>' : ''}</details>`;
 }
 function wireLeave(ctx) {
   const er = document.getElementById('lver'), why = document.getElementById('lvr');
@@ -431,16 +486,16 @@ function wireLeave(ctx) {
   if (!rp) return;
   rp.onclick = async () => {
     er.hidden = true;
-    if (why.value.trim().length < 2) { er.textContent = '신고 사유를 적어 주십시오.'; er.hidden = false; return; }
-    busy(rp, true, '보내는 중…');
-    try { await api({ action: 'report', case_id: ctx.id, key: ctx.key, reason: why.value.trim() }); busy(rp, false, '신고를 보냈어요'); rp.disabled = true; }
-    catch (e) { showErr(er, e); busy(rp, false, '신고 보내기'); }
+    if (why.value.trim().length < 2) { er.textContent = T(`신고 사유를 적어 주십시오.`, `Please write the reason for your report.`, `通報の理由を書いてください。`); er.hidden = false; return; }
+    busy(rp, true, T(`보내는 중…`, `Sending…`, `送信中…`));
+    try { await api({ action: 'report', case_id: ctx.id, key: ctx.key, reason: why.value.trim() }); busy(rp, false, T(`신고를 보냈어요`, `Report sent`, `通報を送りました`)); rp.disabled = true; }
+    catch (e) { showErr(er, e); busy(rp, false, T(`신고 보내기`, `Send report`, `通報を送る`)); }
   };
   let armed = false;
   if (go) go.onclick = async () => {
     er.hidden = true;
-    if (!armed) { armed = true; go.textContent = '정말 그만하기(되돌릴 수 없어요)'; return; }
-    busy(go, true, '처리하는 중…');
+    if (!armed) { armed = true; go.textContent = T(`정말 그만하기(되돌릴 수 없어요)`, `Really leave? (can't be undone)`, `本当にやめる（元に戻せません）`); return; }
+    busy(go, true, T(`처리하는 중…`, `Working…`, `処理中…`));
     try {
       const r = await api({ action: 'leave', case_id: ctx.id, key: ctx.key, ...(why.value.trim() ? { reason: why.value.trim() } : {}) });
       clearInterval(poll);
@@ -448,89 +503,88 @@ function wireLeave(ctx) {
       if (r.status === 'help') return screenHelp(r);
       if (r.status === 'closed') return screenClosed(r);
       screenCase(ctx.id, ctx.key);
-    } catch (e) { showErr(er, e); busy(go, false, '상대 차단 · 사건 그만하기'); armed = false; }
+    } catch (e) { showErr(er, e); busy(go, false, T(`상대 차단 · 사건 그만하기`, `Block them · leave the case`, `相手をブロック · 事件をやめる`)); armed = false; }
   };
 }
 function screenClosed(v) {
-  app.innerHTML = `${header()}<h1>사건이 닫혔습니다</h1><div class="card"><p>${esc(v.help_reason || '이 사건은 더 진행되지 않아요.')}</p><p class="small">글과 사진은 7일 뒤 지워져요.</p></div><a class="btn ghost" href="${SITE}">처음으로</a>${footer()}`;
+  app.innerHTML = `${header()}<h1>${T(`사건이 닫혔습니다`, `This case is closed`, `事件は終了しました`)}</h1><div class="card"><p>${esc(v.help_reason || T(`이 사건은 더 진행되지 않아요.`, `This case will not go any further.`, `この事件はこれ以上進みません。`))}</p><p class="small">${T(`글과 사진은 7일 뒤 지워져요.`, `Text and photos are deleted after 7 days.`, `文章と写真は7日後に削除されます。`)}</p></div><a class="btn ghost" href="${SITE}">${T(`처음으로`, `Back to start`, `最初へ`)}</a>${footer()}`;
 }
 function screenHelp(v) {
   app.innerHTML = `${header()}
-  <h1>재판을 잠시 멈춥니다</h1>
-  <div class="card help"><p>${esc(v.help_reason || '도움이 필요한 내용이 보여, 이 사건은 재미 판정으로 다루지 않습니다.')}</p>
-  <p>혹시 지금 위험하거나 힘든 상황이라면 혼자 견디지 마시고 도움을 받으십시오.</p>
-  <ul><li>긴급 신고: <b>112</b></li><li>자살예방 상담: <b>109</b> (24시간)</li><li>여성긴급전화: <b>1366</b></li><li>청소년 상담: <b>1388</b></li></ul></div>
-  <a class="btn ghost" href="${SITE}">처음으로</a>${footer()}`;
+  <h1>${T(`재판을 잠시 멈춥니다`, `We're pausing this case`, `裁判をいったん止めます`)}</h1>
+  <div class="card help"><p>${esc(v.help_reason || T(`도움이 필요한 내용이 보여, 이 사건은 재미 판정으로 다루지 않습니다.`, `This looks like something that needs real support, so we won't treat it as a fun verdict.`, `サポートが必要そうな内容のため、この事件は楽しむための判定としては扱いません。`))}</p>
+  ${HELP_BODY()}</div>
+  <a class="btn ghost" href="${SITE}">${T(`처음으로`, `Back to start`, `最初へ`)}</a>${footer()}`;
 }
 // ---------------- 재발 방지 정관(v4) ----------------
-const PN = '재미로 만든 생활 약속이에요. 계약서·각서·합의서가 아니며 법적 효력을 위한 것이 아니에요.';
+const PN = () => T(`재미로 만든 생활 약속이에요. 계약서·각서·합의서가 아니며 법적 효력을 위한 것이 아니에요.`, `A just-for-fun everyday promise. It is not a contract, written pledge, or settlement agreement, and it isn't meant to have any legal effect.`, `楽しむための生活上の約束です。契約書・念書・示談書ではなく、法的な効力を持たせるためのものでもありません。`); // EN-LEGAL // JA-LEGAL
 function renderPledge(p, ctx, snap) {
   const box = document.getElementById('pledge'); if (!box || !p || (!p.eligible && !p.status)) return;
   const arts = p.articles || [];
   if (!p.status) {
-    box.innerHTML = `<div class="q"><b>솔로몬</b><br>같은 일로 다시 법정에 서지 않도록, 두 분이 지킬 <b>재발 방지 정관</b>을 만들어 드릴까요? 조항마다 각자 동의하시면 됩니다.</div><button class="btn" id="pst">📜 재발 방지 정관 만들기</button><p class="small">7일 안에 둘 다 답하지 않으면 없던 일이 됩니다.</p>`;
+    box.innerHTML = `<div class="q">${T(`<b>솔로몬</b>`, `<b>Solomon</b>`, `<b>ソロモン</b>`)}<br>${T(`같은 일로 다시 법정에 서지 않도록, 두 분이 지킬 <b>재발 방지 정관</b>을 만들어 드릴까요? 조항마다 각자 동의하시면 됩니다.`, `So you two don't end up back in the judge's chair over the same thing, shall I draft a <b>Peace Pact</b> for you both to keep? Each of you just agrees clause by clause.`, `同じことでまた法廷に立たないように、お二人で守る<b>ピース協定（仲直りの約束）</b>を作りましょうか？ 条項ごとに、それぞれ同意すればOKです。`)}</div><button class="btn" id="pst">📜 ${T(`재발 방지 정관 만들기`, `Create a Peace Pact`, `ピース協定を作る`)}</button><p class="small">${T(`7일 안에 둘 다 답하지 않으면 없던 일이 됩니다.`, `If you both haven't answered within 7 days, it's as if it never happened.`, `7日以内に二人とも答えない場合は、なかったことになります。`)}</p>`;
     const b = document.getElementById('pst');
-    b.onclick = async () => { busy(b, true, '솔로몬이 정관을 쓰는 중…'); try { const r = await api({ action: 'pledge_start', case_id: ctx.id, key: ctx.key }); renderPledge(r.pledge, ctx, snap); } catch (e) { busy(b, false, '📜 재발 방지 정관 만들기'); box.insertAdjacentHTML('beforeend', `<div class="err">${ERR[e.message] || ERR.server}</div>`); } };
+    b.onclick = async () => { busy(b, true, T(`솔로몬이 정관을 쓰는 중…`, `Solomon is drafting the Peace Pact…`, `ソロモンが協定を書いています…`)); try { const r = await api({ action: 'pledge_start', case_id: ctx.id, key: ctx.key }); renderPledge(r.pledge, ctx, snap); } catch (e) { busy(b, false, '📜 ' + T(`재발 방지 정관 만들기`, `Create a Peace Pact`, `ピース協定を作る`)); box.insertAdjacentHTML('beforeend', `<div class="err">${ERR[e.message] || ERR.server}</div>`); } };
     return;
   }
   if (p.status === 'signed') {
-    box.innerHTML = `<div class="doc"><h2>정 관</h2><div class="small" style="text-align:center">「${esc(p.title)}」 · ${esc((p.signed_at || '').slice(0, 10))} 약속 완료</div>${arts.map((a) => `<div><b style="color:var(--red)">제${a.no}조</b> ${esc(a.text)}</div>`).join('')}<div class="seal">원고·피고 모두 동의</div><div class="small">${PN}</div></div>`;
+    box.innerHTML = `<div class="doc"><h2>${T(`정 관`, `PEACE PACT`, `ピース協定`)}</h2><div class="small" style="text-align:center">${T('「', '“', '「')}${esc(p.title)}${T('」', '”', '」')} · ${esc((p.signed_at || '').slice(0, 10))}${T(` 약속 완료`, ` Pact made`, ` 約束完了`)}</div>${arts.map((a) => `<div><b style="color:var(--red)">${T(`제${a.no}조`, `Clause ${a.no}`, `第${a.no}条`)}</b> ${esc(a.text)}</div>`).join('')}<div class="seal">${T(`원고·피고 모두 동의`, `Agreed by both Plaintiff and Defendant`, `原告・被告の双方が同意`)}</div><div class="small">${PN()}</div></div>`;
     try { if (store.vault().some((x) => x.id === snap.id)) store.keep({ ...snap, pledge: p }); } catch {}
     return;
   }
-  if (p.status === 'void') { box.innerHTML = `<p class="small">재발 방지 정관은 만들어지지 않았습니다(기한이 지났거나 남은 조항이 2개 미만).</p>`; return; }
-  const ph2 = p.phase === 2, second = ph2 ? 'drop' : 'fix', secondL = ph2 ? '이 조항 빼기' : '고쳐 달라';
-  if (p.my_answers) { box.innerHTML = `<div class="card"><b>「${esc(p.title)}」 ${ph2 ? '수정안' : '초안'}</b><p class="small">${p.other_answered ? '두 분 답이 모였습니다. 새로고침해 주십시오.' : '내 답은 냈습니다. 상대의 답을 기다립니다.'} · ${PN}</p></div>`; return; }
-  box.innerHTML = `<form class="card" id="pf"><b>「${esc(p.title)}」 ${ph2 ? '수정안' : '초안'}</b><p class="small">${ph2 ? '이번엔 동의 또는 빼기만 고를 수 있습니다.' : '조항마다 동의 또는 고쳐 달라. 고쳐 달라는 이번 한 번만 받습니다.'}</p>
-  ${arts.map((a) => a.state === 'agreed' ? `<div class="small">✓ 제${a.no}조 ${esc(a.text)}</div>` : `<div class="rec"><b style="color:var(--red)">제${a.no}조</b>${a.state === 'revised' ? ' (수정됨)' : ''} ${esc(a.text)}
-    <div class="chips"><label class="chip"><input type="radio" name="a${a.no}" value="agree" required> 동의</label><label class="chip"><input type="radio" name="a${a.no}" value="${second}"> ${secondL}</label></div>
-    ${ph2 ? '' : `<input type="text" maxlength="60" name="r${a.no}" placeholder="고칠 점(고쳐 달라일 때, 60자)">`}</div>`).join('')}
-  <div class="err" id="per" hidden></div><button class="btn" id="psend">답 제출</button><p class="small">${PN}</p></form>`;
+  if (p.status === 'void') { box.innerHTML = `<p class="small">${T(`재발 방지 정관은 만들어지지 않았습니다(기한이 지났거나 남은 조항이 2개 미만).`, `No Peace Pact was made (time ran out, or fewer than 2 clauses were left).`, `ピース協定は作られませんでした（期限が過ぎたか、残った条項が2つ未満でした）。`)}</p>`; return; }
+  const ph2 = p.phase === 2, second = ph2 ? 'drop' : 'fix', secondL = ph2 ? T(`이 조항 빼기`, `Drop this clause`, `この条項を削除`) : T(`고쳐 달라`, `Ask for a change`, `修正をお願い`);
+  if (p.my_answers) { box.innerHTML = `<div class="card"><b>${T('「', '“', '「')}${esc(p.title)}${T('」', '”', '」')} ${ph2 ? T(`수정안`, `Revised draft`, `修正案`) : T(`초안`, `Draft`, `原案`)}</b><p class="small">${p.other_answered ? T(`두 분 답이 모였습니다. 새로고침해 주십시오.`, `Both of your answers are in. Please refresh.`, `お二人の答えがそろいました。更新してください。`) : T(`내 답은 냈습니다. 상대의 답을 기다립니다.`, `You've sent your answer. Waiting for the other person's.`, `自分の答えは送りました。相手の答えを待っています。`)} · ${PN()}</p></div>`; return; }
+  box.innerHTML = `<form class="card" id="pf"><b>${T('「', '“', '「')}${esc(p.title)}${T('」', '”', '」')} ${ph2 ? T(`수정안`, `Revised draft`, `修正案`) : T(`초안`, `Draft`, `原案`)}</b><p class="small">${ph2 ? T(`이번엔 동의 또는 빼기만 고를 수 있습니다.`, `This time you can only agree or drop a clause.`, `今回は、同意か削除のどちらかだけ選べます。`) : T(`조항마다 동의 또는 고쳐 달라. 고쳐 달라는 이번 한 번만 받습니다.`, `For each clause, agree or ask for a change. Change requests are accepted just this once.`, `条項ごとに「同意」か「修正をお願い」を選んでください。修正のお願いは今回の一度だけ受け付けます。`)}</p>
+  ${arts.map((a) => a.state === 'agreed' ? `<div class="small">✓ ${T(`제${a.no}조`, `Clause ${a.no}`, `第${a.no}条`)} ${esc(a.text)}</div>` : `<div class="rec"><b style="color:var(--red)">${T(`제${a.no}조`, `Clause ${a.no}`, `第${a.no}条`)}</b>${a.state === 'revised' ? T(` (수정됨)`, ` (revised)`, ` （修正済み）`) : ''} ${esc(a.text)}
+    <div class="chips"><label class="chip"><input type="radio" name="a${a.no}" value="agree" required> ${T(`동의`, `Agree`, `同意`)}</label><label class="chip"><input type="radio" name="a${a.no}" value="${second}"> ${secondL}</label></div>
+    ${ph2 ? '' : `<input type="text" maxlength="60" name="r${a.no}" placeholder="${T(`고칠 점(고쳐 달라일 때, 60자)`, `What to change (if asking for a change, 60 chars)`, `直してほしい点（修正をお願いするとき、60文字）`)}">`}</div>`).join('')}
+  <div class="err" id="per" hidden></div><button class="btn" id="psend">${T(`답 제출`, `Submit answer`, `答えを提出`)}</button><p class="small">${PN()}</p></form>`;
   document.getElementById('pf').onsubmit = async (ev) => {
     ev.preventDefault(); const f = ev.target, b = document.getElementById('psend'), answers = {}, reasons = {};
     arts.filter((a) => a.state !== 'agreed').forEach((a) => { answers[a.no] = f[`a${a.no}`].value; if (f[`r${a.no}`]) reasons[a.no] = f[`r${a.no}`].value; });
-    busy(b, true, '보내는 중…');
+    busy(b, true, T(`보내는 중…`, `Sending…`, `送信中…`));
     try { const r = await api({ action: 'pledge_answer', case_id: ctx.id, key: ctx.key, answers, reasons }); renderPledge(r.pledge, ctx, snap); }
-    catch (e) { busy(b, false, '답 제출'); showErr(document.getElementById('per'), e); }
+    catch (e) { busy(b, false, T(`답 제출`, `Submit answer`, `答えを提出`)); showErr(document.getElementById('per'), e); }
   };
 }
 // 2심(항소) 안내 — 소송 기초 교육 겸
 function appealCard(second) {
-  return `<details><summary><b>${second ? '2심 판결이란? · 소송 상식' : '판결이 억울하다면? 2심(항소) 안내 · 소송 상식'}</b></summary>
-  <p class="small">· <b>1심</b>: 처음 받는 재판입니다. 지금 받은 판결이 1심 판결입니다.<br>
-  · <b>2심(항소)</b>: 실제 민사소송에서는 판결서를 송달받은 날부터 <b>2주 안에</b> 항소할 수 있어요(민사소송법 제396조①). 2심은 사실관계와 판단을 다시 봐요. 형사 사건은 기간이 달라요.<br>
-  · <b>3심(상고)</b>: 주로 법 적용이 잘못됐는지를 다투는 단계예요.<br>
-  · <b>재심</b>: 판결이 확정된 뒤에는 법이 정한 사유가 있을 때만 예외적으로 다시 재판해요.<br>
-  ${APPEAL_IN_APP ? `· <b>솔로몬의 판결</b>: 1심 판결 뒤 3일 안에 원고·피고 중 한쪽이 앱에서 한 번 항소할 수 있어요. 상대가 항소 답변서를 내면 솔로몬이 1심을 유지하거나 비율을 바꿔요. 2심이 마지막이에요.<br>` : ''}
-  · 위 내용은 일반 상식이며 법률 자문이 아니에요. 솔로몬 판결은 실제 법원과 무관해요.</p>
+  return `<details><summary><b>${second ? T(`2심 판결이란? · 소송 상식`, `What is an appeal verdict? · Good to know`, `控訴審の判決とは？ · 豆知識`) : T(`판결이 억울하다면? 2심(항소) 안내 · 소송 상식`, `Think the verdict is unfair? About appeals · Good to know`, `判決に納得できないときは？ 控訴審（控訴）のご案内 · 豆知識`)}</b></summary>
+  <p class="small">${LANG === 'ko' ? `· ${T(`<b>1심</b>: 처음 받는 재판입니다. 지금 받은 판결이 1심 판결입니다.`, `<b>First instance</b>: the first trial. The verdict you just got is the first-instance verdict.`, `<b>第1審</b>: 最初に受ける裁判です。今受けた判決が第1審の判決です。`)}<br>
+  · ${T(`<b>2심(항소)</b>: 실제 민사소송에서는 판결서를 송달받은 날부터 <b>2주 안에</b> 항소할 수 있어요(민사소송법 제396조①). 2심은 사실관계와 판단을 다시 봐요. 형사 사건은 기간이 달라요.`, `<b>Appeal (second instance)</b>: in real civil lawsuits, you can appeal <b>within 2 weeks</b> of receiving the written judgment (Korean Civil Procedure Act, Art. 396(1)). The appeal looks at the facts and the ruling again. Criminal cases have different deadlines.`, `<b>控訴審（控訴）</b>: 実際の民事訴訟では、判決書を受け取った日から<b>2週間以内</b>に控訴できます（韓国の民事訴訟法第396条①）。控訴審では事実関係と判断をもう一度見ます。刑事事件は期間が異なります。`)}<br>
+  · ${T(`<b>3심(상고)</b>: 주로 법 적용이 잘못됐는지를 다투는 단계예요.`, `<b>Third instance (final appeal)</b>: mostly about whether the law was applied wrongly.`, `<b>第3審（上告）</b>: 主に法律の適用が誤っていないかを争う段階です。`)}<br>
+  · ${T(`<b>재심</b>: 판결이 확정된 뒤에는 법이 정한 사유가 있을 때만 예외적으로 다시 재판해요.`, `<b>Retrial</b>: once a judgment is final, a case is reopened only in exceptional situations set by law.`, `<b>再審</b>: 判決が確定したあとは、法律で定められた理由がある場合に限り、例外的にもう一度裁判をします。`)}<br>` : ''}
+  ${APPEAL_IN_APP ? `· ${T(`<b>솔로몬의 판결</b>: 1심 판결 뒤 3일 안에 원고·피고 중 한쪽이 앱에서 한 번 항소할 수 있어요. 상대가 항소 답변서를 내면 솔로몬이 1심을 유지하거나 비율을 바꿔요. 2심이 마지막이에요.`, `<b>Solomon's Verdict</b>: within 3 days of the first verdict, either the Plaintiff or the Defendant can appeal once in the app. If the other side submits an appeal response, Solomon either keeps the first verdict or changes the ratio. The appeal verdict is the last word.`, `<b>ふたりの判決</b>: 第1審の判決から3日以内に、原告か被告のどちらか一方がアプリで一度だけ控訴できます。相手が控訴答弁書を出すと、ソロモンが第1審を維持するか、割合を変更します。控訴審が最後です。`)}<br>` : ''}
+  · ${APPEAL_NOTE()}</p>
   </details>`;
 }
 function vaultBlock() {
   const vs = store.vault();
   if (!vs.length) return '';
-  return `<div class="card"><h2>📁 판결문 보관함</h2><p class="small">같은 일로 또 다툴 때 꺼내 보여 주세요. 이 기기에만 저장돼요.</p>
-  ${vs.map((x) => `<button type="button" class="vrow" data-id="${esc(x.id)}"><span>${esc(x.name || '사건')}</span><span class="small">${esc(x.day)} · 원고 ${x.order?.plaintiff}% : 피고 ${x.order?.defendant}%</span></button>`).join('')}</div>`;
+  return `<div class="card"><h2>📁 ${T(`판결문 보관함`, `Verdict vault`, `判決文ボックス`)}</h2><p class="small">${T(`같은 일로 또 다툴 때 꺼내 보여 주세요. 이 기기에만 저장돼요.`, `Pull these out when you fight over the same thing again. They are saved on this device only.`, `同じことでまたもめたら、取り出して見せてください。この端末にだけ保存されます。`)}</p>
+  ${vs.map((x) => `<button type="button" class="vrow" data-id="${esc(x.id)}"><span>${esc(x.name || T(`사건`, `Case`, `事件`))}</span><span class="small">${esc(x.day)} · ${T(`원고 ${x.order?.plaintiff}% : 피고 ${x.order?.defendant}%`, `Plaintiff ${x.order?.plaintiff}% : Defendant ${x.order?.defendant}%`, `原告 ${x.order?.plaintiff}% : 被告 ${x.order?.defendant}%`)}</span></button>`).join('')}</div>`;
 }
 function screenVault(id) {
   const x = store.vault().find((y) => y.id === id); if (!x) return screenFile();
   history.replaceState(null, '', SITE);
   app.innerHTML = `${header()}
-  <h1>이거 봐, 전에도 판결받았잖아</h1>
-  <div class="doc"><h2>판 결</h2><div class="small" style="text-align:center">제1심 · 솔로몬의 판결 · ${esc(x.day)} 선고</div>
-    <div><span class="k">사건</span> ${esc(x.name)}</div>
-    <div><span class="k">당사자</span> 원고 · 피고</div>
-    <div class="order" role="img" aria-label="원고 과실 ${x.order?.plaintiff}%, 피고 과실 ${x.order?.defendant}%"><div style="flex:${x.order?.plaintiff};background:var(--red)">원고 ${x.order?.plaintiff}%</div><div style="flex:${x.order?.defendant};background:var(--green)">피고 ${x.order?.defendant}%</div></div>
-    <div><span class="k">주문</span><br>${esc(String(x.order_text || '').replace(/^\s*주문\s*[:：]\s*/, ''))}</div>
-    ${x.reasons?.length ? `<div><span class="k">이유</span><ol style="margin:4px 0 0;padding-left:20px">${x.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ol></div>` : ''}
-    <div><span class="k">화해 권고</span> ${esc(x.settlement)}</div>
-    <div class="seal">AI 법정 재판장 솔로몬 (인)</div>
-    <div class="small">본 판결은 AI의 재미 판정이며 실제 법원과 무관하고 법적 효력이 없습니다.</div></div>
-  <button class="btn" id="img">판결문 이미지로 보여 주기·공유</button>
-  <a class="btn ghost" href="${SITE}">같은 일로 새 소 제기하기</a>
-  <button class="btn ghost" id="del">보관함에서 빼기</button>${footer()}`;
+  <h1>${T(`이거 봐, 전에도 판결받았잖아`, `Look, we've had a verdict on this before`, `ほら、前にも判決をもらったでしょ`)}</h1>
+  <div class="doc"><h2>${T(`판 결`, `VERDICT`, `判 決`)}</h2><div class="small" style="text-align:center">${T(`제1심 · 솔로몬의 판결 · ${esc(x.day)} 선고`, `First round · Solomon's Verdict · issued ${esc(x.day)}`, `第1審 · ふたりの判決 · ${esc(x.day)} 言い渡し`)}</div>
+    <div><span class="k">${T(`사건`, `Case`, `事件`)}</span> ${esc(x.name)}</div>
+    <div><span class="k">${T(`당사자`, `Parties`, `当事者`)}</span> ${T(`원고 · 피고`, `Plaintiff · Defendant`, `原告 · 被告`)}</div>
+    <div class="order" role="img" aria-label="${T(`원고 과실 ${x.order?.plaintiff}%, 피고 과실 ${x.order?.defendant}%`, `Plaintiff fault ${x.order?.plaintiff}%, Defendant fault ${x.order?.defendant}%`, `原告の過失${x.order?.plaintiff}%、被告の過失${x.order?.defendant}%`)}"><div style="flex:${x.order?.plaintiff};background:var(--red)">${T(`원고 ${x.order?.plaintiff}%`, `Plaintiff ${x.order?.plaintiff}%`, `原告 ${x.order?.plaintiff}%`)}</div><div style="flex:${x.order?.defendant};background:var(--green)">${T(`피고 ${x.order?.defendant}%`, `Defendant ${x.order?.defendant}%`, `被告 ${x.order?.defendant}%`)}</div></div>
+    <div><span class="k">${T(`주문`, `Order`, `主文`)}</span><br>${esc(String(x.order_text || '').replace(/^\s*(?:주문|Order|主文)\s*[:：]\s*/i, ''))}${/* 1.1.0 감사 35 */""}</div>
+    ${x.reasons?.length ? `<div><span class="k">${T(`이유`, `Reasons`, `判決理由`)}</span><ol style="margin:4px 0 0;padding-left:20px">${x.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ol></div>` : ''}
+    <div><span class="k">${T(`화해 권고`, `Settlement suggestion`, `仲直りのすすめ`)}</span> ${esc(x.settlement)}</div>
+    <div class="seal">${T(`AI 법정 재판장 솔로몬 (인)`, `Solomon, AI Judge (seal)`, `AI裁判長ソロモン（印）`)}</div>
+    <div class="small">${NOTICE_V()}</div></div>
+  <button class="btn" id="img">${T(`판결문 이미지로 보여 주기·공유`, `Show or share verdict as an image`, `判決文を画像で見せる・共有`)}</button>
+  <a class="btn ghost" href="${SITE}">${T(`같은 일로 새 소 제기하기`, `File a new complaint over the same thing`, `同じことで新たに訴えを起こす`)}</a>
+  <button class="btn ghost" id="del">${T(`보관함에서 빼기`, `Remove from vault`, `ボックスから外す`)}</button>${footer()}`;
   document.getElementById('img').onclick = () => verdictImage({ case_name: x.name }, x.order, { settlement: x.settlement });
   const del = document.getElementById('del');
-  del.onclick = () => { if (del.dataset.sure) { store.unkeep(x.id); screenFile(); } else { del.dataset.sure = '1'; del.textContent = '한 번 더 누르면 뺍니다'; } };
+  del.onclick = () => { if (del.dataset.sure) { store.unkeep(x.id); screenFile(); } else { del.dataset.sure = '1'; del.textContent = T(`한 번 더 누르면 뺍니다`, `Tap once more to remove`, `もう一度タップすると外します`); } };
 }
 function screenVerdict(v) {
   clearInterval(poll);
@@ -539,36 +593,36 @@ function screenVerdict(v) {
   const snap = { id: v.case_id, name: v.case_name, mode: v.mode, role: v.role, P, D, order: o, order_text: V.order_text, reasons: (V.reasons || []).slice(0, 4), settlement: V.settlement, day: new Date().toISOString().slice(0, 10) };
   const kept = store.vault().some((x) => x.id === v.case_id);
   const second = V.instance === 2, A = V.appeal || {}, F = V.first || {}, o1 = F.order || {};
-  app.innerHTML = `${header()}${progress(100, second ? '2심 판결' : '1심 판결')}
-  <h1>${second ? '2심 판결이 선고됐습니다' : '1심 판결이 선고됐습니다'}</h1>
-  ${V.left ? `<div class="q">${A.result === 'withdrawn' ? esc(A.note || '항소가 취하되어 1심 판결이 확정됐어요.') : `${V.left.by === v.role ? '내가' : '상대가'} 사건을 그만두어 지금까지의 기록으로 판결했어요. 항소·정관·배심원은 열리지 않아요.`}</div>` : ''}
-  <div class="doc" id="doc"><h2>판 결</h2><div class="small" style="text-align:center">${second ? '제2심(항소심)' : '제1심'} · 솔로몬의 판결</div>
-    <div><span class="k">사건</span> ${esc(v.case_name)}</div>
-    ${v.filed_day ? `<div><span class="k">날짜</span> 소 제기 ${esc(v.filed_day)}${v.judged_day ? ` · 판결 ${esc(v.judged_day)}` : ''}</div>` : ''}
-    <div><span class="k">재판부</span> ${MODE(v.mode)}${v.prior_count ? ` · 이전 판결 ${v.prior_count}건 참작` : ''}</div>
-    <div><span class="k">당사자</span> 원고${V.counsel?.plaintiff ? ' (변론 도우미 사용)' : ''} · 피고${V.counsel?.defendant ? ' (변론 도우미 사용)' : ''}</div>
-    ${V.absent ? `<div class="small">※ ${V.absent === 'plaintiff' ? '원고' : '피고'} 불출석 판결</div>` : ''}
-    <div class="order" role="img" aria-label="원고 과실 ${o.plaintiff}%, 피고 과실 ${o.defendant}%"><div style="flex:${o.plaintiff};background:var(--red)">원고 ${o.plaintiff}%</div><div style="flex:${o.defendant};background:var(--green)">피고 ${o.defendant}%</div></div>
-    <div><span class="k">주문</span><br>${esc(String(V.order_text || '').replace(/^\s*주문\s*[:：]\s*/, ''))}</div>
-    <div><span class="k">이유</span><ol style="margin:4px 0 0;padding-left:20px">${(V.reasons || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
-    ${V.to_plaintiff ? `<div><span class="k">원고에게</span> ${esc(V.to_plaintiff)}</div>` : ''}
-    ${V.to_defendant ? `<div><span class="k">피고에게</span> ${esc(V.to_defendant)}</div>` : ''}
-    <div><span class="k">화해 권고</span> ${esc(V.settlement)}</div>
-    <div class="seal">AI 법정 재판장 솔로몬 (인)</div>
-    <div class="small">본 판결은 AI의 재미 판정이며 실제 법원과 무관하고 법적 효력이 없습니다.</div></div>
-  ${second ? `<div class="card"><b>${A.result === 'changed' ? '원판결 변경 — 비율이 바뀌었습니다' : A.result === 'limit' ? '2심 판결을 내리지 못함 — 1심 유지' : '항소 기각 — 1심 판결 유지'}</b><p class="small">${A.by === 'plaintiff' ? '원고' : '피고'}가 항소했습니다. 1심 원고 ${o1.plaintiff ?? '-'}% : 피고 ${o1.defendant ?? '-'}% → 2심 원고 ${o.plaintiff}% : 피고 ${o.defendant}%</p>${A.note ? `<p>${esc(A.note)}</p>` : ''}</div>` : ''}
-  ${APPEAL_IN_APP && v.appeal?.eligible ? `<div class="card"><b>판결에 불복하나요? 2심(항소)</b><p class="small">${esc(fmtDue(v.appeal.deadline))}까지 원고·피고 중 한쪽이 한 번 항소할 수 있어요. 항소는 솔로몬의 판결 앱에서 할 수 있어요${v.pay_required ? '(유료)' : ''}. 상대가 항소하면 이 링크에서 항소 답변서를 낼 수 있어요. 정관을 만들기 시작하면 항소할 수 없어요.</p></div>` : ''}
-  <button class="btn" id="keep">${kept ? '판결문 보관함에 있음 ✓' : '📁 판결문 보관함에 저장'}</button>
-  <p class="small">같은 일로 또 다투게 되면 보관함에서 꺼내 보여 주십시오. "우리 이거 전에 솔로몬한테 판결받았잖아!" 새 사건을 낼 때 '이전 사건 참작'으로 고르면 솔로몬도 참고합니다. 보관함은 이 기기에만 저장되고 원문은 담지 않습니다.</p>
-  <button class="btn ghost" id="img">판결문 이미지로 저장·공유</button>
-  <button class="btn ghost" id="sh">판결 결과 공유하기</button>
-  <details><summary>재판 기록 보기 (양측 원문)</summary>${(v.record || []).map((r) => `<div class="rec"><b>${r.role === 'plaintiff' ? '원고' : '피고'} · ${kindLabel(r.kind)}</b>${r.demand ? `\n청구 취지: ${esc(r.demand)}` : ''}\n${esc(r.body ?? '(보관 기간이 지나 지워졌습니다)')}${(r.photos || []).map((u) => `<br><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="증거 사진"></a>`).join('')}</div>`).join('')}</details>
+  app.innerHTML = `${header()}${progress(100, second ? T(`2심 판결`, `Appeal verdict`, `控訴審判決`) : T(`1심 판결`, `First verdict`, `第1審判決`))}
+  <h1>${second ? T(`2심 판결이 선고됐습니다`, `The appeal verdict is in`, `控訴審の判決が言い渡されました`) : T(`1심 판결이 선고됐습니다`, `The first verdict is in`, `第1審の判決が言い渡されました`)}</h1>
+  ${V.left ? `<div class="q">${A.result === 'withdrawn' ? esc(A.note || T(`항소가 취하되어 1심 판결이 확정됐어요.`, `The appeal was withdrawn, so the first verdict stands.`, `控訴が取り下げられ、第1審の判決が確定しました。`)) : `${T(`${V.left.by === v.role ? '내가' : '상대가'} 사건을 그만두어 지금까지의 기록으로 판결했어요. 항소·정관·배심원은 열리지 않아요.`, `${V.left.by === v.role ? 'You' : 'The other person'} left the case, so Solomon ruled on the record so far. Appeal, Peace Pact, and jury are not available.`, `${V.left.by === v.role ? 'あなた' : '相手'}が事件をやめたため、これまでの記録で判決しました。控訴・ピース協定・陪審員は利用できません。`)}`}</div>` : ''}
+  <div class="doc" id="doc"><h2>${T(`판 결`, `VERDICT`, `判 決`)}</h2><div class="small" style="text-align:center">${T(`${second ? '제2심(항소심)' : '제1심'} · 솔로몬의 판결`, `${second ? 'Appeal' : 'First round'} · Solomon's Verdict`, `${second ? '第2審（控訴審）' : '第1審'} · ふたりの判決`)}</div>
+    <div><span class="k">${T(`사건`, `Case`, `事件`)}</span> ${esc(v.case_name)}</div>
+    ${v.filed_day ? `<div><span class="k">${T(`날짜`, `Date`, `日付`)}</span> ${T(`소 제기 ${esc(v.filed_day)}`, `Filed ${esc(v.filed_day)}`, `訴え ${esc(v.filed_day)}`)}${v.judged_day ? T(` · 판결 ${esc(v.judged_day)}`, ` · Verdict ${esc(v.judged_day)}`, ` · 判決 ${esc(v.judged_day)}`) : ''}</div>` : ''}
+    <div><span class="k">${T(`재판부`, `Bench`, `裁判モード`)}</span> ${MODE(v.mode)}${PRIOR(v.prior_count)}</div>
+    <div><span class="k">${T(`당사자`, `Parties`, `当事者`)}</span> ${T(`원고`, `Plaintiff`, `原告`)}${V.counsel?.plaintiff ? T(` (변론 도우미 사용)`, ` (used Argument Helper)`, ` （弁論アシスタント利用）`) : ''} · ${T(`피고`, `Defendant`, `被告`)}${V.counsel?.defendant ? T(` (변론 도우미 사용)`, ` (used Argument Helper)`, ` （弁論アシスタント利用）`) : ''}</div>
+    ${V.absent ? `<div class="small">※ ${V.absent === 'plaintiff' ? T(`원고`, `Plaintiff`, `原告`) : T(`피고`, `Defendant`, `被告`)}${T(` 불출석 판결`, ` — no-show verdict`, ` 欠席判決`)}</div>` : ''}
+    <div class="order" role="img" aria-label="${T(`원고 과실 ${o.plaintiff}%, 피고 과실 ${o.defendant}%`, `Plaintiff fault ${o.plaintiff}%, Defendant fault ${o.defendant}%`, `原告の過失${o.plaintiff}%、被告の過失${o.defendant}%`)}"><div style="flex:${o.plaintiff};background:var(--red)">${T(`원고 ${o.plaintiff}%`, `Plaintiff ${o.plaintiff}%`, `原告 ${o.plaintiff}%`)}</div><div style="flex:${o.defendant};background:var(--green)">${T(`피고 ${o.defendant}%`, `Defendant ${o.defendant}%`, `被告 ${o.defendant}%`)}</div></div>
+    <div><span class="k">${T(`주문`, `Order`, `主文`)}</span><br>${esc(String(V.order_text || '').replace(/^\s*(?:주문|Order|主文)\s*[:：]\s*/i, ''))}${/* 1.1.0 감사 35 */""}</div>
+    <div><span class="k">${T(`이유`, `Reasons`, `判決理由`)}</span><ol style="margin:4px 0 0;padding-left:20px">${(V.reasons || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    ${V.to_plaintiff ? `<div><span class="k">${T(`원고에게`, `To the Plaintiff`, `原告へ`)}</span> ${esc(V.to_plaintiff)}</div>` : ''}
+    ${V.to_defendant ? `<div><span class="k">${T(`피고에게`, `To the Defendant`, `被告へ`)}</span> ${esc(V.to_defendant)}</div>` : ''}
+    <div><span class="k">${T(`화해 권고`, `Settlement suggestion`, `仲直りのすすめ`)}</span> ${esc(V.settlement)}</div>
+    <div class="seal">${T(`AI 법정 재판장 솔로몬 (인)`, `Solomon, AI Judge (seal)`, `AI裁判長ソロモン（印）`)}</div>
+    <div class="small">${NOTICE_V()}</div></div>
+  ${second ? `<div class="card"><b>${A.result === 'changed' ? T(`원판결 변경 — 비율이 바뀌었습니다`, `First verdict changed — the ratio has shifted`, `原判決を変更 — 割合が変わりました`) : T(`항소 기각 — 1심 판결 유지`, `Appeal denied — first verdict stands`, `控訴棄却 — 第1審の判決を維持`)}</b><p class="small">${A.by === 'plaintiff' ? T(`원고`, `Plaintiff`, `原告`) : T(`피고`, `Defendant`, `被告`)}${T(`가 항소했습니다. 1심 원고 ${o1.plaintiff ?? '-'}% : 피고 ${o1.defendant ?? '-'}% → 2심 원고 ${o.plaintiff}% : 피고 ${o.defendant}%`, ` filed an appeal. First round: Plaintiff ${o1.plaintiff ?? '-'}% : Defendant ${o1.defendant ?? '-'}% → appeal: Plaintiff ${o.plaintiff}% : Defendant ${o.defendant}%`, `が控訴しました。第1審 原告 ${o1.plaintiff ?? '-'}% : 被告 ${o1.defendant ?? '-'}% → 控訴審 原告 ${o.plaintiff}% : 被告 ${o.defendant}%`)}</p>${A.note ? `<p>${esc(A.note)}</p>` : ''}</div>` : ''}
+  ${APPEAL_IN_APP && v.appeal?.eligible ? `<div class="card">${T(`<b>판결에 불복하나요? 2심(항소)</b>`, `<b>Disagree with the verdict? Appeal</b>`, `<b>判決に納得できませんか？ 控訴審（控訴）</b>`)}<p class="small">${esc(fmtDue(v.appeal.deadline))}${T(`까지 원고·피고 중 한쪽이 한 번 항소할 수 있어요. 항소는 솔로몬의 판결 앱에서 할 수 있어요`, ` is the deadline: either the Plaintiff or the Defendant can appeal once. Appeals are made in the Solomon's Verdict app`, `まで、原告か被告のどちらか一方が一度だけ控訴できます。控訴は「ふたりの判決」アプリから行えます`)}${v.pay_required ? T(`(유료)`, ` (paid)`, `（有料）`) : ''}${T(`. 상대가 항소하면 이 링크에서 항소 답변서를 낼 수 있어요. 정관을 만들기 시작하면 항소할 수 없어요.`, `. If the other side appeals, you can submit your appeal response at this link. Once a Peace Pact is started, appeals are no longer possible.`, `。相手が控訴した場合は、このリンクから控訴答弁書を提出できます。ピース協定を作り始めると、控訴できなくなります。`)}</p></div>` : ''}
+  <button class="btn" id="keep">${kept ? T(`판결문 보관함에 있음 ✓`, `In your verdict vault ✓`, `判決文ボックスに保存済み ✓`) : '📁 ' + T(`판결문 보관함에 저장`, `Save to verdict vault`, `判決文ボックスに保存`)}</button>
+  <p class="small">${T(`같은 일로 또 다투게 되면 보관함에서 꺼내 보여 주십시오. "우리 이거 전에 솔로몬한테 판결받았잖아!" 새 사건을 낼 때 '이전 사건 참작'으로 고르면 솔로몬도 참고합니다. 보관함은 이 기기에만 저장되고 원문은 담지 않습니다.`, `If you end up fighting over the same thing again, pull it out of the vault. "Remember, Solomon already ruled on this!" When you file a new case, pick it under 'Consider earlier cases' and Solomon will take it into account. The vault is saved on this device only and never holds the original text.`, `同じことでまたもめたら、ボックスから取り出して見せてください。「これ、前にソロモンに判決してもらったじゃん！」新しい事件を出すときに「過去の事件を参考にする」で選ぶと、ソロモンも参考にします。ボックスはこの端末にだけ保存され、原文は含まれません。`)}</p>
+  <button class="btn ghost" id="img">${T(`판결문 이미지로 저장·공유`, `Save or share verdict as an image`, `判決文を画像で保存・共有`)}</button>
+  <button class="btn ghost" id="sh">${T(`판결 결과 공유하기`, `Share the verdict`, `判決結果を共有する`)}</button>
+  <details><summary>${T(`재판 기록 보기 (양측 원문)`, `View the record (both sides' original text)`, `裁判の記録を見る（双方の原文）`)}</summary>${(v.record || []).map((r) => `<div class="rec"><b>${r.role === 'plaintiff' ? T(`원고`, `Plaintiff`, `原告`) : T(`피고`, `Defendant`, `被告`)} · ${kindLabel(r.kind)}</b>${r.demand ? `\n${T(`청구 취지: `, `Relief sought: `, `求めること: `)}${esc(r.demand)}` : ''}\n${esc(r.body ?? T(`(보관 기간이 지나 지워졌습니다)`, `(deleted after the retention period)`, `（保管期間が過ぎて削除されました）`))}${(r.photos || []).map((u) => `<br><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${T(`증거 사진`, `Evidence photo`, `証拠写真`)}"></a>`).join('')}</div>`).join('')}</details>
   <div id="pledge"></div>
   ${appealCard(second)}
-  <a class="btn ghost" href="${SITE}">나도 소 제기하기</a>${footer()}`;
-  document.getElementById('keep').onclick = (ev) => { store.keep(snap); ev.target.textContent = '판결문 보관함에 있음 ✓'; };
+  <a class="btn ghost" href="${SITE}">${T(`나도 소 제기하기`, `File my own complaint`, `自分も訴えを起こす`)}</a>${footer()}`;
+  document.getElementById('keep').onclick = (ev) => { store.keep(snap); ev.target.textContent = T(`판결문 보관함에 있음 ✓`, `In your verdict vault ✓`, `判決文ボックスに保存済み ✓`); };
   renderPledge(v.pledge, { id: v.case_id, key: (store.all().find((m) => m.id === v.case_id) || {}).key }, snap);
-  const shareText = `⚖️ 솔로몬의 판결(재미) 판결\n「${v.case_name}」\n원고 ${o.plaintiff}% : 피고 ${o.defendant}%\n화해 권고: ${V.settlement || ''}\n나도 재판받기 ${SITE}`;
+  const shareText = T(`⚖️ 솔로몬의 판결(재미) 판결\n${T('「', '“', '「')}${v.case_name}${T('」', '”', '」')}\n원고 ${o.plaintiff}% : 피고 ${o.defendant}%\n화해 권고: ${V.settlement || ''}\n나도 재판받기 ${SITE}`, `⚖️ Solomon's Verdict (just for fun)\n“${v.case_name}”\nPlaintiff ${o.plaintiff}% : Defendant ${o.defendant}%\nSettlement suggestion: ${V.settlement || ''}\nGet your own verdict: ${SITE}`, `⚖️ ふたりの判決（おもしろ判決）\n「${v.case_name}」\n原告 ${o.plaintiff}% : 被告 ${o.defendant}%\n仲直りのすすめ: ${V.settlement || ''}\n自分も裁判してもらう ${SITE}`);
   document.getElementById('sh').onclick = async () => { try { if (navigator.share) await navigator.share({ text: shareText }); else await copy(shareText, 'sh'); } catch {} };
   document.getElementById('img').onclick = () => verdictImage(v, o, V);
 }
@@ -576,20 +630,20 @@ function screenVerdict(v) {
 function verdictImage(v, o, V) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#F3EEE6'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFFEF9'; g.fillRect(70, 90, W - 140, H - 180); g.strokeStyle = '#1F1B16'; g.lineWidth = 6; g.strokeRect(70, 90, W - 140, H - 180);
-  const F = (s, w = 400) => `${w} ${s}px 'Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif`;
+  const F = (s, w = 400) => `${w} ${s}px ${LANG === 'ja' ? "'Pretendard','Hiragino Sans','Noto Sans JP','Yu Gothic','Noto Sans KR'" : "'Pretendard','Noto Sans KR','Apple SD Gothic Neo'"},sans-serif`;  // 1.1.0 감사 35
   const wrap = (t, x, y, mw, lh) => { let line = ''; for (const ch of String(t)) { if (g.measureText(line + ch).width > mw) { g.fillText(line, x, y); y += lh; line = ch; } else line += ch; } if (line) g.fillText(line, x, y); return y + lh; };
-  g.fillStyle = '#A8361A'; g.font = F(38, 800); g.fillText('⚖️ 솔로몬의 판결', 120, 180);
-  g.fillStyle = '#1F1B16'; g.font = F(84, 800); g.textAlign = 'center'; g.fillText('판   결', W / 2, 320); g.textAlign = 'left';
-  g.font = F(46, 700); let y = wrap(`「${v.case_name}」`, 120, 430, W - 240, 62);
+  g.fillStyle = '#A8361A'; g.font = F(38, 800); g.fillText('⚖️ ' + T(`솔로몬의 판결`, `Solomon's Verdict`, `ふたりの判決`), 120, 180);
+  g.fillStyle = '#1F1B16'; g.font = F(84, 800); g.textAlign = 'center'; g.fillText(T(`판   결`, `VERDICT`, `判   決`), W / 2, 320); g.textAlign = 'left';
+  g.font = F(46, 700); let y = wrap(`${T('「', '“', '「')}${v.case_name}${T('」', '”', '」')}`, 120, 430, W - 240, 62);
   const bx = 120, bw = W - 240, by = y + 30, pw = bw * o.plaintiff / 100;
   g.fillStyle = '#A8361A'; g.fillRect(bx, by, pw, 110); g.fillStyle = '#2F5D50'; g.fillRect(bx + pw, by, bw - pw, 110);
-  g.fillStyle = '#fff'; g.font = F(44, 800); g.fillText(`원고 ${o.plaintiff}%`, bx + 24, by + 72); g.textAlign = 'right'; g.fillText(`피고 ${o.defendant}%`, bx + bw - 24, by + 72); g.textAlign = 'left';
-  g.fillStyle = '#1F1B16'; g.font = F(40, 800); y = by + 200; g.fillText('화해 권고', 120, y); g.font = F(40); y = wrap(V.settlement || '', 120, y + 60, W - 240, 56);
-  g.fillStyle = '#A8361A'; g.font = F(40, 800); g.textAlign = 'right'; g.fillText('재판장 솔로몬 (인)', W - 120, H - 230); g.textAlign = 'left';
-  g.fillStyle = '#5E554B'; g.font = F(28); g.fillText('재미로 보는 AI 판정 · 실제 법원과 무관 · hiarche.com/lab/solomon.html', 120, H - 150);
+  g.fillStyle = '#fff'; g.font = F(44, 800); g.fillText(T(`원고 ${o.plaintiff}%`, `Plaintiff ${o.plaintiff}%`, `原告 ${o.plaintiff}%`), bx + 24, by + 72); g.textAlign = 'right'; g.fillText(T(`피고 ${o.defendant}%`, `Defendant ${o.defendant}%`, `被告 ${o.defendant}%`), bx + bw - 24, by + 72); g.textAlign = 'left';
+  g.fillStyle = '#1F1B16'; g.font = F(40, 800); y = by + 200; g.fillText(T(`화해 권고`, `Settlement suggestion`, `仲直りのすすめ`), 120, y); g.font = F(40); y = wrap(V.settlement || '', 120, y + 60, W - 240, 56);
+  g.fillStyle = '#A8361A'; g.font = F(40, 800); g.textAlign = 'right'; g.fillText(T(`재판장 솔로몬 (인)`, `Judge Solomon (seal)`, `裁判長ソロモン（印）`), W - 120, H - 230); g.textAlign = 'left';
+  g.fillStyle = '#5E554B'; g.font = F(28); if (LANG === 'en' || LANG === 'ja') { g.font = F(26); wrap(LANG === 'ja' ? CANVAS_NOTE_JA() : CANVAS_NOTE_EN(), 120, H - 190, W - 240, 36); } else g.fillText('재미로 보는 AI 판정 · 실제 법원과 무관 · hiarche.com/lab/solomon.html', 120, H - 150);
   c.toBlob(async (blob) => {
     const file = new File([blob], 'solomon-verdict.png', { type: 'image/png' });
-    try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], text: '⚖️ 솔로몬의 판결 판결' }); } catch { return; }
+    try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], text: '⚖️ ' + T(`솔로몬의 판결 판결`, `Solomon's Verdict`, `ふたりの判決`) }); } catch { return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'solomon-verdict.png'; a.click();
   }, 'image/png');
 }
@@ -597,48 +651,49 @@ function verdictImage(v, o, V) {
 // ---------------- 화면: 배심원(친구가 받은 링크 #c=사건&j=표) ----------------
 // 이름·로그인 없음, 링크 하나에 한 표. 솔로몬 의견 없는 사건 정리만 보고 투표 → 투표 뒤에 판결 공개
 async function screenJury(id, tok) {
-  app.innerHTML = `${header()}<p class="small">사건 정리를 여는 중…</p>`;
+  app.innerHTML = `${header()}<p class="small">${T(`사건 정리를 여는 중…`, `Opening the case summary…`, `事件の整理を開いています…`)}</p>`;
   let v;
   try { v = await api({ action: 'jury_view', case_id: id, token: tok }); }
   catch (e) { app.innerHTML = `${header()}<div class="card"><p>${esc(ERR[e.message] || ERR.server)}</p></div>${footer()}`; return; }
+  setLang(v);
   const draw = () => {
     const facts = (v.facts || []).map((f) => `<li>${esc(f)}</li>`).join('');
-    const dis = (v.disputed || []).map((d) => `<li><b>${esc(d.point)}</b><br>원고: ${esc(d.plaintiff)}<br>피고: ${esc(d.defendant)}</li>`).join('');
-    const doc = `<div class="doc"><h2>사 건 정 리</h2><div class="small" style="text-align:center">솔로몬의 의견 없이, 두 사람의 글에서 사실만 모았어요</div>
-      <div><span class="k">두 사람이 인정한 사실</span><ul>${facts}</ul></div>${dis ? `<div><span class="k">말이 엇갈리는 점</span><ul>${dis}</ul></div>` : ''}</div>
-      <p class="small"><b>이 사건의 당사자를 알더라도 다른 곳에 옮기지 마세요.</b></p>`;
+    const dis = (v.disputed || []).map((d) => `<li><b>${esc(d.point)}</b><br>${T(`원고: ${esc(d.plaintiff)}<br>피고: ${esc(d.defendant)}`, `Plaintiff: ${esc(d.plaintiff)}<br>Defendant: ${esc(d.defendant)}`, `原告: ${esc(d.plaintiff)}<br>被告: ${esc(d.defendant)}`)}</li>`).join('');
+    const doc = `<div class="doc"><h2>${T(`사 건 정 리`, `CASE SUMMARY`, `事 件 整 理`)}</h2><div class="small" style="text-align:center">${T(`솔로몬의 의견 없이, 두 사람의 글에서 사실만 모았어요`, `Just the facts from both people's writing, with no opinion from Solomon`, `ソロモンの意見は入れず、二人の文章から事実だけを集めました`)}</div>
+      <div><span class="k">${T(`두 사람이 인정한 사실`, `Facts both agree on`, `二人が認めている事実`)}</span><ul>${facts}</ul></div>${dis ? `<div><span class="k">${T(`말이 엇갈리는 점`, `Where their stories differ`, `食い違っている点`)}</span><ul>${dis}</ul></div>` : ''}</div>
+      <p class="small"><b>${T(`이 사건의 당사자를 알더라도 다른 곳에 옮기지 마세요.`, `Even if you know the people in this case, please don't pass it on elsewhere.`, `この事件の当事者を知っていても、ほかの場所には広めないでください。`)}</b></p>`;
     if (!v.voted) {
       const chips = [1,2,3,4,5,6,7,8,9].map((i) => `<label class="chip"><input type="radio" name="jv" value="${i}"> ${i * 10}%</label>`).join('');
-      app.innerHTML = `${header()}<p class="small" style="color:var(--red)"><b>재미로 보는 AI 판정 · 실제 법원과 무관</b></p><h1>「${esc(v.case_name)}」</h1><p class="small">원고 = 먼저 솔로몬을 찾은 사람, 피고 = 초대받은 사람이에요.</p><p class="small">두 사람의 다툼을 읽고 누구 잘못이 더 큰지 골라 주세요. 누가 누군지는 알 수 없어요.</p>${doc}
-        ${v.open ? `<h2>원고의 과실은 몇 %일까요?</h2><p class="small">나머지는 피고의 과실이에요. 두 사람 잘못이 비슷해 보이면 50%를 고르세요.</p><div class="chips">${chips}</div>
-        <label for="jo">내 의견</label><textarea id="jo" maxlength="300" placeholder="왜 그렇게 생각하는지 적어 주세요. 두 사람이 이 의견을 읽어요."></textarea>
-        <p class="small">이름은 나가지 않고 '배심원 1·2…'로만 보여요. 상처 주는 말은 피해 주세요.</p>
-        <button class="btn" id="jv" disabled>과실 비율을 골라 주세요</button><p class="err" id="je" hidden></p>
-        <p class="small">배심원 한 명은 한 번만 투표할 수 있어요. 투표하면 솔로몬의 판결을 볼 수 있어요.</p>` : `<p class="small">이 사건의 배심원 투표는 끝났어요.</p>`}${footer()}`;
+      app.innerHTML = `${header()}<p class="small" style="color:var(--red)"><b>${JURY_NOTE()}</b></p><h1>${T('「', '“', '「')}${esc(v.case_name)}${T('」', '”', '」')}</h1><p class="small">${T(`원고 = 먼저 솔로몬을 찾은 사람, 피고 = 초대받은 사람이에요.`, `Plaintiff = the person who came to Solomon first; Defendant = the person who was invited.`, `原告 = 先にソロモンを訪れた人、被告 = 招待された人です。`)}</p><p class="small">${T(`두 사람의 다툼을 읽고 누구 잘못이 더 큰지 골라 주세요. 누가 누군지는 알 수 없어요.`, `Read their dispute and pick who's more at fault. You won't know who is who.`, `二人のもめごとを読んで、どちらの落ち度が大きいか選んでください。どちらがどちらかは分かりません。`)}</p>${doc}
+        ${v.open ? `<h2>${T(`원고의 과실은 몇 %일까요?`, `What percent of the fault is the Plaintiff's?`, `原告の過失は何％でしょう？`)}</h2><p class="small">${T(`나머지는 피고의 과실이에요. 두 사람 잘못이 비슷해 보이면 50%를 고르세요.`, `The rest is the Defendant's fault. If you think they're about equally to blame, pick 50%.`, `残りは被告の過失です。二人の落ち度が同じくらいに見えたら、50%を選んでください。`)}</p><div class="chips">${chips}</div>
+        <label for="jo">${T(`내 의견`, `My opinion`, `自分の意見`)}</label><textarea id="jo" maxlength="300" placeholder="${T(`왜 그렇게 생각하는지 적어 주세요. 두 사람이 이 의견을 읽어요.`, `Tell us why you think so. The two of them will read your opinion.`, `なぜそう思うのか書いてください。二人がこの意見を読みます。`)}"></textarea>
+        <p class="small">${T(`이름은 나가지 않고 '배심원 1·2…'로만 보여요. 상처 주는 말은 피해 주세요.`, `Your name is never shown — you appear only as "Juror 1, 2…". Please avoid hurtful words.`, `名前は出ず、「陪審員1・2…」とだけ表示されます。人を傷つける言葉は避けてください。`)}</p>
+        <button class="btn" id="jv" disabled>${T(`과실 비율을 골라 주세요`, `Pick a fault ratio`, `過失割合を選んでください`)}</button><p class="err" id="je" hidden></p>
+        <p class="small">${T(`배심원 한 명은 한 번만 투표할 수 있어요. 투표하면 솔로몬의 판결을 볼 수 있어요.`, `Each juror can vote only once. After you vote, you can see Solomon's verdict.`, `陪審員は一人一回だけ投票できます。投票すると、ふたりの判決を見られます。`)}</p>` : `<p class="small">${T(`이 사건의 배심원 투표는 끝났어요.`, `Jury voting for this case has ended.`, `この事件の陪審員投票は終了しました。`)}</p>`}${footer()}`;
       if (!v.open) return;
       const btn = document.getElementById('jv');
       const jo = document.getElementById('jo');
       const sync = () => { const pk = app.querySelector('input[name=jv]:checked'); const ok = pk && jo.value.trim().length >= 5;
-        btn.disabled = !ok; btn.textContent = !pk ? '과실 비율을 골라 주세요' : !ok ? '내 의견을 적어 주세요' : `원고 과실 ${pk.value * 10}%로 투표`; };
+        btn.disabled = !ok; btn.textContent = !pk ? T(`과실 비율을 골라 주세요`, `Pick a fault ratio`, `過失割合を選んでください`) : !ok ? T(`내 의견을 적어 주세요`, `Write your opinion`, `自分の意見を書いてください`) : T(`원고 과실 ${pk.value * 10}%로 투표`, `Vote: Plaintiff fault ${pk.value * 10}%`, `原告の過失${pk.value * 10}%で投票`); };
       app.querySelectorAll('input[name=jv]').forEach((r) => r.onchange = sync); jo.oninput = sync;
       btn.onclick = async () => {
         const pick = app.querySelector('input[name=jv]:checked'); if (!pick) return;
-        busy(btn, true, '투표하는 중…');
+        busy(btn, true, T(`투표하는 중…`, `Voting…`, `投票中…`));
         try { v = await api({ action: 'jury_vote', case_id: id, token: tok, vote: Number(pick.value), opinion: document.getElementById('jo').value.trim() }); draw(); }
-        catch (e) { busy(btn, false, '다시 투표하기'); showErr(document.getElementById('je'), e); }
+        catch (e) { busy(btn, false, T(`다시 투표하기`, `Vote again`, `もう一度投票する`)); showErr(document.getElementById('je'), e); }
       };
       return;
     }
     const o = (v.verdict && v.verdict.order) || { plaintiff: 50, defendant: 50 };
     const j = v.jury || {};
-    app.innerHTML = `${header()}<h1>「${esc(v.case_name)}」</h1><p class="small">투표해 주셔서 고마워요. 이제 솔로몬의 판결을 볼 수 있어요.</p>${doc}
-      <div class="card"><p class="small">내 투표: 원고 과실 ${esc(v.my_vote)}%</p><h2>솔로몬의 판결</h2>
+    app.innerHTML = `${header()}<h1>${T('「', '“', '「')}${esc(v.case_name)}${T('」', '”', '」')}</h1><p class="small">${T(`투표해 주셔서 고마워요. 이제 솔로몬의 판결을 볼 수 있어요.`, `Thanks for voting. You can now see Solomon's verdict.`, `投票ありがとうございます。ふたりの判決を見られるようになりました。`)}</p>${doc}
+      <div class="card"><p class="small">${T(`내 투표: 원고 과실 ${esc(v.my_vote)}%`, `My vote: Plaintiff fault ${esc(v.my_vote)}%`, `自分の投票: 原告の過失${esc(v.my_vote)}%`)}</p><h2>${T(`솔로몬의 판결`, `Solomon's Verdict`, `ふたりの判決`)}</h2>
       <div class="bar"><div style="width:${o.plaintiff}%"></div></div><p>${esc((v.verdict || {}).order_text || '')}</p>
       <ul>${((v.verdict || {}).reasons || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
-      ${j.counted_each > 0 && j.plaintiff_fault != null ? `<p><b>배심원 평결(양쪽 ${j.counted_each}명씩): 원고 과실 ${j.plaintiff_fault}%</b></p>` : ''}</div>
-      ${(j.opinions || []).filter((o) => (o.text || '').trim()).length ? `<h2>배심원 의견</h2>${(j.opinions || []).filter((o) => (o.text || '').trim()).map((o) => `<div class="card"><p class="small">배심원 ${esc(o.n)} · 원고 과실 ${esc(o.plaintiff_fault)}%</p><p>${esc(o.text)}</p></div>`).join('')}` : ''}
-      <p class="small">이 링크를 나중에 다시 열면 다른 배심원 의견과 최종 평결을 볼 수 있어요. 링크를 저장해 두세요.</p>
-      <a class="btn" href="${SITE}">우리 다툼도 솔로몬에게 맡기기</a>${footer()}`;
+      ${j.counted_each > 0 && j.plaintiff_fault != null ? `<p><b>${T(`배심원 평결(양쪽 ${j.counted_each}명씩): 원고 과실 ${j.plaintiff_fault}%`, `Jury verdict (${j.counted_each} from each side): Plaintiff fault ${j.plaintiff_fault}%`, `陪審員の評決（双方${j.counted_each}人ずつ）: 原告の過失${j.plaintiff_fault}%`)}</b></p>` : ''}</div>
+      ${(j.opinions || []).filter((o) => (o.text || '').trim()).length ? `<h2>${T(`배심원 의견`, `Jury opinions`, `陪審員の意見`)}</h2>${(j.opinions || []).filter((o) => (o.text || '').trim()).map((o) => `<div class="card"><p class="small">${T(`배심원 ${esc(o.n)} · 원고 과실 ${esc(o.plaintiff_fault)}%`, `Juror ${esc(o.n)} · Plaintiff fault ${esc(o.plaintiff_fault)}%`, `陪審員${esc(o.n)} · 原告の過失${esc(o.plaintiff_fault)}%`)}</p><p>${esc(o.text)}</p></div>`).join('')}` : ''}
+      <p class="small">${T(`이 링크를 나중에 다시 열면 다른 배심원 의견과 최종 평결을 볼 수 있어요. 링크를 저장해 두세요.`, `Open this link again later to see the other jurors' opinions and the final jury verdict. Save the link.`, `このリンクをあとでもう一度開くと、ほかの陪審員の意見と最終評決を見られます。リンクを保存しておいてください。`)}</p>
+      <a class="btn" href="${SITE}">${T(`우리 다툼도 솔로몬에게 맡기기`, `Put our spat in Solomon's hands too`, `私たちのもめごともソロモンに任せる`)}</a>${footer()}`;
   };
   draw();
 }
@@ -654,6 +709,7 @@ function route() {
   if (id && key) screenCase(id, key); else if (id && inv) screenInvite(id, inv); else if (id && jt) screenJury(id, jt); else screenFile();
 }
 window.addEventListener('hashchange', route);
+applyLang();
 route();
 })();
 </script>

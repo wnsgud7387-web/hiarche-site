@@ -289,7 +289,7 @@ function screenFile() {
   api({ action: 'config' }).then((c) => {
     const f = document.getElementById('f');
     if (!c.pay_required || !f) return;
-    f.outerHTML = `<div class="card"><h2>${T(`소장 접수는 아이폰 앱에서`, `File your complaint in the iPhone app`, `訴状の受付はiPhoneアプリで`)}</h2><p>${T(`'솔로몬의 판결' 앱에서 사건 한 건(₩1,900)으로 소를 제기할 수 있어요. 상대(피고)는 돈을 내지 않고, 앱이 없어도 초대장 링크로 이 웹에서 답할 수 있어요.`, `You can file a case in the "Solomon's Verdict" iPhone app, one purchase per case. The Defendant pays nothing, and can answer right here on the web through the invitation link, even without the app.`, `「ふたりの判決」のiPhoneアプリで、事件1件ごとのお支払い（App Store）で訴えを起こせます。相手（被告）はお支払い不要で、アプリがなくても招待状のリンクからこのウェブで答えられます。`)}</p></div>`;
+    f.outerHTML = `<div class="card"><h2>${T(`소장 접수는 아이폰 앱에서`, `File your complaint in the iPhone app`, `訴状の受付はiPhoneアプリで`)}</h2><p>${T(`'솔로몬의 판결' 앱에서 사건 한 건(₩990, 첫 사건 ₩500)으로 소를 제기할 수 있어요. 상대(피고)는 돈을 내지 않고, 앱이 없어도 초대장 링크로 이 웹에서 답할 수 있어요.`, `You can file a case in the "Solomon's Verdict" iPhone app, one purchase per case. The Defendant pays nothing, and can answer right here on the web through the invitation link, even without the app.`, `「ふたりの判決」のiPhoneアプリで、事件1件ごとのお支払い（App Store）で訴えを起こせます。相手（被告）はお支払い不要で、アプリがなくても招待状のリンクからこのウェブで答えられます。`)}</p></div>`;
   }).catch(() => {});
   document.getElementById('f').onsubmit = async (ev) => {
     ev.preventDefault(); const er = document.getElementById('er'); er.hidden = true; const btn = document.getElementById('go');

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the AI staff got it wrong — HiArche Journal</title>
+<meta name="description" content="Arche, a one-person company building apps with an AI team · Part 7">
+<link rel="canonical" href="https://hiarche.com/journal-series-7.html">
+<meta property="og:title" content="When the AI staff got it wrong — HiArche Journal">
+<meta property="og:description" content="Arche, a one-person company building apps with an AI team · Part 7">
+<meta property="og:url" content="https://hiarche.com/journal-series-7.html">
+<meta property="og:site_name" content="HiArche">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<style>
+.ncard{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:24px;background:var(--card);border:1px solid var(--line);scroll-margin-top:24px}
+.ncard .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.ncard .top img{width:56px;height:56px;border-radius:13px;flex:none}
+.ncard .top h2{font-size:26px}
+.ncard .ver{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ncols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+.ncols h3{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-family:'Figtree',sans-serif;margin-bottom:10px}
+.ncols ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--soft)}
+.next{align-self:start;padding:18px 20px;border-radius:16px;background:var(--bg)}
+.essay{max-width:40em;display:flex;flex-direction:column;gap:22px;font-size:19px;line-height:1.7;color:var(--soft)}
+.essay h1{color:var(--ink)}
+.essay ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.essay b{color:var(--ink)}
+@media (max-width:720px){.ncols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top wrap"><a class="logo" href="index.html"><b>Hi</b><span translate="no">Arche</span></a><nav class="main" aria-label="Main"><a href="index.html#apps">Apps</a><a href="news.html">News</a><a href="journal.html" aria-current="page">Journal</a><a href="support.html">Support</a><a href="press.html">Press &amp; Business</a><a href="ko/index.html" lang="ko">한국어</a></nav></header>
+<main id="main" class="wrap" style="padding-block:48px 96px">
+<article class="essay">
+<p class="note"><a href="journal.html">Journal</a> · Dec 1, 2026 · <a href="journal-series-7-ko.html" lang="ko">한국어로 읽기</a></p>
+<h1 class="h1" style="font-size:clamp(36px,5.5vw,58px)">When the AI staff got it wrong</h1>
+<p class="note"><span translate="no">Arche</span>, a one-person company building apps with an AI team · Part 7</p>
+<p class="note">Day 77 (as of Dec 1) · What didn't work: No. 5 · No. 6</p>
+<p>As I wrote in Part 6, Niblore made it through Google Play's door on October 28. The two days before that started with rejections.</p>
+<h2 style="font-size:26px;color:var(--ink)">What didn't work, No. 5</h2>
+<p>On October 26, Google Play rejected the Android version of Wanderlure. The reason: the app was crashing. At 3 a.m. the next day, Chosim was rejected too, this time for "app not responding."</p>
+<p>We found the cause at 9:12 that morning. While shrinking the app for release, the build had also stripped out a part the ads feature needed.</p>
+<h2 style="font-size:26px;color:var(--ink)">Where I was</h2>
+<p>Around then, I was trying to move work I'd been doing with AI on screen over to a coding tool that works without a screen. That's when its critical weakness showed: it builds without seeing the result with its own eyes.</p>
+<p>There was a second problem. While the tool was still working, I sent the next instruction, and the job got cut off halfway. Since then, every instruction carries one line: finish what you're doing, then do the next thing.</p>
+<p>That's also when I decided design would be done with AI while I look at the screen with my own eyes.</p>
+<p>At 11:58 p.m. on October 26, the company got a new rule: before shipping anything, actually launch it on a real device.</p>
+<h2 style="font-size:26px;color:var(--ink)">Check the clock</h2>
+<p>On October 27, another rule: every time written in our records is Korean time, and you look at a real clock before writing it. No guessed times.</p>
+<h2 style="font-size:26px;color:var(--ink)">What didn't work, No. 6</h2>
+<p>At 5:13 p.m. on October 28, Apple rejected another app we were preparing. Its in-app products didn't show up on iPad.</p>
+<p>Twelve minutes later, we had five things to check before shipping any in-app purchase.</p>
+<h2 style="font-size:26px;color:var(--ink)">A review that changed five times</h2>
+<p>Over three days at the end of October, our final check before shipping (we call it the gate review) changed five times. Today it looks with two sets of eyes: one for review rules, code and features, one for design.</p>
+<h2 style="font-size:26px;color:var(--ink)">What I do with my own hands</h2>
+<p>Since October 22, the company has had a "CEO's hands" rule: anything you can't undo, like submitting, paying or deleting, I click myself.</p>
+<p>And there's one more thing I do myself: design.</p>
+<p>AI is so fast that reading speed barely means anything to it, and it remembers well. People lose things even as they read. So where your eye goes first on a page, what you're supposed to do there, the moment you meet an app or a page with a human mind: that part, I decided, I have to do myself.</p>
+<p>Reading has a hierarchy, and I don't think AI understands that yet. I think it's because it reads every letter with the same weight.</p>
+<h2 style="font-size:26px;color:var(--ink)">One floor up</h2>
+<p>On October 31, I wrote: "After the rejections, it feels like our company's system got upgraded a level."</p>
+<p>Every place the AI staff got it wrong left one rule behind.</p>
+<p>Is there something you never hand to AI, something you always do yourself?</p>
+<p class="note" style="padding-top:12px;border-top:1px solid var(--line)">— <span translate="no">Arche</span></p>
+</article>
+</main>
+<footer class="site wrap">
+<div class="row">
+<div style="display:flex;flex-direction:column;gap:8px"><span class="logo" style="font-size:22px"><b>Hi</b><span translate="no">Arche</span></span><span style="color:#50554B">Questions or ideas? archeisit@gmail.com</span></div>
+<nav aria-label="Footer" class="links" style="font-size:15px"><a href="support.html">Support</a><a href="https://github.com/wnsgud7387-web/hiarche-community/discussions">Feedback board</a><a href="press.html">Press &amp; Business</a><a href="legal.html">Privacy &amp; Legal</a><a href="ko/terms.html" lang="ko">이용약관</a><a href="ko/refund.html" lang="ko">환불 정책</a><a href="https://www.instagram.com/arche.apps/">Instagram</a></nav>
+</div>
+<div class="legal">
+<p><span translate="no">Arche</span> (아르케) · Representative: Jun Hyeong Park · Business registration no. (Korea): 774-39-01532 · Mail-order business report no.: 2026-Yongin Giheung-01759 (Giheung-gu Office, Yongin City) · Phone: +82 502-1921-1532</p>
+<p>Room 7201, 7F, 9-1 Gugalro 60beon-gil, Giheung-gu, Yongin-si, Gyeonggi-do, Republic of Korea · archeisit@gmail.com · Hosting: Vercel Inc. · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7743901532" rel="noopener">Verify business info (FTC)</a></p>
+<p>© 2026 <span translate="no">Arche</span></p>
+</div>
+</footer>
+</body>
+</html>

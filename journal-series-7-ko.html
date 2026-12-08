@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 직원이 틀렸을 때 — HiArche Journal</title>
+<meta name="description" content="AI 팀과 앱을 만드는 1인 회사 아르케 · 7화">
+<link rel="canonical" href="https://hiarche.com/journal-series-7-ko.html">
+<meta property="og:title" content="AI 직원이 틀렸을 때 — HiArche Journal">
+<meta property="og:description" content="AI 팀과 앱을 만드는 1인 회사 아르케 · 7화">
+<meta property="og:url" content="https://hiarche.com/journal-series-7-ko.html">
+<meta property="og:site_name" content="HiArche">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<style>
+.ncard{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:24px;background:var(--card);border:1px solid var(--line);scroll-margin-top:24px}
+.ncard .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.ncard .top img{width:56px;height:56px;border-radius:13px;flex:none}
+.ncard .top h2{font-size:26px}
+.ncard .ver{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ncols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+.ncols h3{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-family:'Figtree',sans-serif;margin-bottom:10px}
+.ncols ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--soft)}
+.next{align-self:start;padding:18px 20px;border-radius:16px;background:var(--bg)}
+.essay{max-width:40em;display:flex;flex-direction:column;gap:22px;font-size:19px;line-height:1.7;color:var(--soft)}
+.essay h1{color:var(--ink)}
+.essay ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.essay b{color:var(--ink)}
+@media (max-width:720px){.ncols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top wrap"><a class="logo" href="index.html"><b>Hi</b><span translate="no">Arche</span></a><nav class="main" aria-label="Main"><a href="index.html#apps">Apps</a><a href="news.html">News</a><a href="journal.html" aria-current="page">Journal</a><a href="support.html">Support</a><a href="press.html">Press &amp; Business</a><a href="ko/index.html" lang="ko">한국어</a></nav></header>
+<main id="main" class="wrap" style="padding-block:48px 96px">
+<article class="essay" lang="ko">
+<p class="note"><a href="journal.html">저널</a> · Dec 1, 2026 · <a href="journal-series-7.html">Read in English</a></p>
+<h1 class="h1" style="font-size:clamp(36px,5.5vw,58px)">AI 직원이 틀렸을 때</h1>
+<p class="note">AI 팀과 앱을 만드는 1인 회사 아르케 · 7화</p>
+<p class="note">시작 뒤 77일째(12월 1일 기준) · 안 된 것 №5 · №6</p>
+<p>6화에 쓴 대로, 니블로어는 10월 28일 구글 플레이의 문을 통과했다. 그 바로 앞의 이틀은 거부로 시작했다.</p>
+<h2 style="font-size:26px;color:var(--ink)">안 된 것 №5</h2>
+<p>10월 26일, 홀린듯 안드로이드판이 플레이에서 거부됐다. 이유는 앱이 비정상 종료된다는 것이었다. 다음 날 새벽 3시에는 초심도 거부됐다. 이번에는 '앱 응답 없음'이었다.</p>
+<p>원인은 다음 날 아침 9시 12분에 나왔다. 앱을 작게 줄이는 과정에서, 광고 기능에 꼭 필요한 부분까지 함께 지워져 있었다.</p>
+<h2 style="font-size:26px;color:var(--ink)">그때 나는</h2>
+<p>그 무렵 나는 화면을 보며 AI와 함께 하던 일을, 화면 없이 코드만 다루는 개발 도구로 옮겨 보려던 참이었다. 그리고 그 도구의 치명적인 약점이 드러났다. 결과물을 눈으로 확인하지 못한 채 만든다는 것이다.</p>
+<p>문제가 하나 더 있었다. 그 도구가 일하는 도중에 내가 다음 지시를 넣었고, 하던 작업이 중간에 끊겼다. 그 뒤로 지시마다 '하던 일을 마무리하고 다음 지시를 수행하라'는 한 줄을 넣게 됐다.</p>
+<p>디자인만큼은 내 눈으로 화면을 보면서 AI와 함께 하게 된 것도 이때부터다.</p>
+<p>10월 26일 밤 11시 58분에는 규칙이 하나 생겼다. 무엇이든 내기 전에 실제 기기에서 켜 본다.</p>
+<h2 style="font-size:26px;color:var(--ink)">시계를 보고 적는다</h2>
+<p>10월 27일 낮에는 규칙이 하나 더 생겼다. 기록에 적는 시각은 모두 한국 시각으로, 적기 전에 실제 시계를 본다. 짐작한 시각은 적지 않는다.</p>
+<h2 style="font-size:26px;color:var(--ink)">안 된 것 №6</h2>
+<p>10월 28일 오후 5시 13분, 준비 중이던 다른 앱 하나가 애플에서 거절됐다. 아이패드에서 앱 안 상품이 보이지 않았다.</p>
+<p>12분 뒤, 앱 안 결제를 내기 전에 반드시 확인할 다섯 가지가 생겼다.</p>
+<h2 style="font-size:26px;color:var(--ink)">다섯 번 바뀐 검사</h2>
+<p>10월 말 사흘 동안, 내기 전에 한 번 더 보는 검사(우리는 '관문 감사'라고 부른다)의 방식이 다섯 번 바뀌었다. 지금은 두 눈으로 본다. 하나는 심사·코드·기능, 하나는 디자인이다.</p>
+<h2 style="font-size:26px;color:var(--ink)">내 손으로 하는 일</h2>
+<p>회사에는 10월 22일부터 '대표 손 규칙'이 있다. 내기·결제·삭제처럼 되돌릴 수 없는 일은 내가 직접 누른다.</p>
+<p>그리고 내가 직접 하는 일이 하나 더 있다. 디자인이다.</p>
+<p>AI는 읽는 속도라는 개념이 필요 없을 만큼 빠르고, 기억도 잘한다. 사람은 읽으면서도 내용이 휘발된다. 그래서 페이지를 봤을 때 처음 어디를 보게 되는지, 이 페이지에서 무엇을 해야 하는지, 사람의 사고 회로로 그 앱이나 페이지를 대하는 순간만큼은 내가 직접 해야겠더라.</p>
+<p>읽는 것에도 위계가 있다는 걸, AI는 아직 이해하지 못한 것 같다. 모든 글자를 같은 무게로 다 읽고 이해하기 때문이라고 생각한다.</p>
+<h2 style="font-size:26px;color:var(--ink)">한 층</h2>
+<p>10월 31일, 나는 이렇게 적었다. "리젝되고 나서 우리 회사 시스템이 한층 더 업그레이드된 것 같다."</p>
+<p>AI 직원이 틀린 자리마다 규칙이 하나씩 남았다.</p>
+<p>여러분은 AI에게 맡기지 않고 꼭 직접 하는 일이 있나요?</p>
+<p class="note" style="padding-top:12px;border-top:1px solid var(--line)">— <span translate="no">Arche</span></p>
+</article>
+</main>
+<footer class="site wrap">
+<div class="row">
+<div style="display:flex;flex-direction:column;gap:8px"><span class="logo" style="font-size:22px"><b>Hi</b><span translate="no">Arche</span></span><span style="color:#50554B">Questions or ideas? archeisit@gmail.com</span></div>
+<nav aria-label="Footer" class="links" style="font-size:15px"><a href="support.html">Support</a><a href="https://github.com/wnsgud7387-web/hiarche-community/discussions">Feedback board</a><a href="press.html">Press &amp; Business</a><a href="legal.html">Privacy &amp; Legal</a><a href="ko/terms.html" lang="ko">이용약관</a><a href="ko/refund.html" lang="ko">환불 정책</a><a href="https://www.instagram.com/arche.apps/">Instagram</a></nav>
+</div>
+<div class="legal">
+<p><span translate="no">Arche</span> (아르케) · Representative: Jun Hyeong Park · Business registration no. (Korea): 774-39-01532 · Mail-order business report no.: 2026-Yongin Giheung-01759 (Giheung-gu Office, Yongin City) · Phone: +82 502-1921-1532</p>
+<p>Room 7201, 7F, 9-1 Gugalro 60beon-gil, Giheung-gu, Yongin-si, Gyeonggi-do, Republic of Korea · archeisit@gmail.com · Hosting: Vercel Inc. · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7743901532" rel="noopener">Verify business info (FTC)</a></p>
+<p>© 2026 <span translate="no">Arche</span></p>
+</div>
+</footer>
+</body>
+</html>
